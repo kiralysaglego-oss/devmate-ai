@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevMate AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10131b;color:#f1f3f8;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;flex-direction:column
+}
+header{
+ padding:18px 20px;background:#191e2a;
+ border-bottom:1px solid #303747;
+ display:flex;align-items:center;gap:12px
+}
+.logo{
+ width:42px;height:42px;border-radius:13px;
+ background:#6755ed;display:grid;place-items:center;
+ font-size:23px
+}
+header h2{margin:0;font-size:19px}
+header small{color:#9ba5ba}
+main{
+ width:100%;max-width:850px;margin:auto;
+ padding:25px;flex:1;display:flex;
+ flex-direction:column;gap:20px
+}
+.welcome{text-align:center;margin:auto 0 15px}
+.welcome h1{font-size:30px}
+.welcome p{color:#9ba5ba}
+.chat{
+ display:flex;flex-direction:column;gap:14px;
+ overflow-y:auto;max-height:55vh
+}
+.message{
+ padding:14px 17px;border-radius:15px;
+ max-width:85%;line-height:1.6;white-space:pre-wrap
+}
+.ai{background:#202737;align-self:flex-start}
+.user{background:#6755ed;align-self:flex-end}
+.input-area{
+ display:flex;gap:10px;padding:12px;
+ background:#202737;border:1px solid #384258;
+ border-radius:17px
+}
+textarea{
+ flex:1;background:transparent;color:white;
+ border:0;outline:0;resize:none;
+ font:inherit;min-height:45px;padding:10px
+}
+button{
+ border:0;border-radius:12px;background:#6755ed;
+ color:white;padding:12px 18px;font-weight:bold;
+ cursor:pointer
+}
+button:hover{background:#7969fa}
+footer{text-align:center;color:#78849a;font-size:12px;padding:15px}
+@media(max-width:500px){
+ main{padding:16px}
+ .welcome h1{font-size:25px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">✦</div>
+ <div>
+  <h2>DevMate AI</h2>
+  <small>Your personal coding assistant</small>
+ </div>
+</header>
+
+<main>
+ <div class="welcome">
+  <h1>Üdvözöllek a DevMate AI-ban! 👋</h1>
+  <p>Miben segíthetek a programozásban?</p>
+ </div>
+
+ <div class="chat" id="chat">
+  <div class="message ai">
+   Szia! Én vagyok a DevMate AI.
+   Hamarosan segítek neked kódolni,
+   hibákat javítani és projekteket kezelni.
+  </div>
+ </div>
+
+ <div class="input-area">
+  <textarea id="prompt" placeholder="Írd ide, miben segítsek..."></textarea>
+  <button onclick="sendMessage()">➤</button>
+ </div>
+</main>
+
+<footer>DevMate AI • Fejlesztés alatt</footer>
+
+<script>
+function sendMessage(){
+ const input=document.getElementById("prompt");
+ const chat=document.getElementById("chat");
+ const value=input.value.trim();
+
+ if(!value)return;
+
+ const message=document.createElement("div");
+ message.className="message user";
+ message.textContent=value;
+ chat.appendChild(message);
+
+ const reply=document.createElement("div");
+ reply.className="message ai";
+ reply.textContent="Köszönöm! Az AI-motor még nincs csatlakoztatva. Ez a felület jelenleg bemutató módban működik.";
+ chat.appendChild(reply);
+
+ input.value="";
+ chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
