@@ -13,7 +13,7 @@ body{
  display:flex;flex-direction:column
 }
 header{
- padding:18px 20px;background:#191e2a;
+ padding:16px 20px;background:#191e2a;
  border-bottom:1px solid #303747;
  display:flex;align-items:center;gap:12px
 }
@@ -26,19 +26,28 @@ header h2{margin:0;font-size:19px}
 header small{color:#9ba5ba}
 main{
  width:100%;max-width:850px;margin:auto;
- padding:25px;flex:1;display:flex;
- flex-direction:column;gap:20px
+ padding:20px;flex:1;display:flex;
+ flex-direction:column;gap:17px
 }
-.welcome{text-align:center;margin:auto 0 15px}
-.welcome h1{font-size:30px}
+.welcome{text-align:center;margin:15px 0}
+.welcome h1{font-size:29px}
 .welcome p{color:#9ba5ba}
+.modes{display:flex;gap:10px}
+.mode{
+ flex:1;background:#202737;border:1px solid #384258;
+ padding:13px;border-radius:13px;color:white
+}
+.mode.active{background:#40358c;border:1px solid #8878ff}
+.mode small{display:block;color:#c1c8d8;margin-top:5px}
 .chat{
  display:flex;flex-direction:column;gap:14px;
- overflow-y:auto;max-height:55vh
+ overflow-y:auto;min-height:180px;max-height:48vh;
+ padding:5px
 }
 .message{
  padding:14px 17px;border-radius:15px;
- max-width:85%;line-height:1.6;white-space:pre-wrap
+ max-width:90%;line-height:1.6;
+ white-space:pre-wrap;overflow-wrap:anywhere
 }
 .ai{background:#202737;align-self:flex-start}
 .user{background:#6755ed;align-self:flex-end}
@@ -58,65 +67,115 @@ button{
  cursor:pointer
 }
 button:hover{background:#7969fa}
+button:disabled{opacity:.5;cursor:wait}
+.status{text-align:center;color:#9ba5ba;font-size:12px}
 footer{text-align:center;color:#78849a;font-size:12px;padding:15px}
 @media(max-width:500px){
- main{padding:16px}
- .welcome h1{font-size:25px}
+ main{padding:14px}
+ .welcome h1{font-size:24px}
+ .mode{padding:10px;font-size:13px}
 }
 </style>
 </head>
 <body>
+
 <header>
  <div class="logo">✦</div>
  <div>
   <h2>DevMate AI</h2>
-  <small>Your personal coding assistant</small>
+  <small>Your personal AI assistant</small>
  </div>
 </header>
 
 <main>
  <div class="welcome">
   <h1>Üdvözöllek a DevMate AI-ban! 👋</h1>
-  <p>Miben segíthetek a programozásban?</p>
+  <p>Miben segíthetek ma?</p>
  </div>
 
- <div class="chat" id="chat">
+ <div class="modes">
+  <button class="mode active" id="generalMode" onclick="setMode('general')">
+   💬 Általános AI
+   <small>Beszélgetés és kérdések</small>
+  </button>
+  <button class="mode" id="codingMode" onclick="setMode('coding')">
+   💻 Fejlesztői AI
+   <small>Kódolás és hibakeresés</small>
+  </button>
+ </div>
+
+ <div class="chat" id="chat" aria-live="polite">
   <div class="message ai">
-   Szia! Én vagyok a DevMate AI.
-   Hamarosan segítek neked kódolni,
-   hibákat javítani és projekteket kezelni.
+   Szia! Én vagyok a DevMate AI. 👋
+
+   Válassz egy módot, és mondd el, miben segíthetek!
   </div>
  </div>
 
+ <div class="status" id="status">Készen állok a beszélgetésre.</div>
+
  <div class="input-area">
-  <textarea id="prompt" placeholder="Írd ide, miben segítsek..."></textarea>
-  <button onclick="sendMessage()">➤</button>
+  <textarea id="prompt" placeholder="Írd ide az üzeneted..." rows="2"></textarea>
+  <button id="sendButton" onclick="sendMessage()">➤</button>
  </div>
 </main>
 
-<footer>DevMate AI • Fejlesztés alatt</footer>
+<footer>DevMate AI • Saját fejlesztés</footer>
 
 <script>
-function sendMessage(){
- const input=document.getElementById("prompt");
- const chat=document.getElementById("chat");
- const value=input.value.trim();
+let currentMode="general";
+let conversation=[];
 
- if(!value)return;
+const chat=document.getElementById("chat");
+const input=document.getElementById("prompt");
+const statusText=document.getElementById("status");
+const sendButton=document.getElementById("sendButton");
 
+function setMode(mode){
+ currentMode=mode;
+ conversation=[];
+
+ document.getElementById("generalMode").classList.toggle("active",mode==="general");
+ document.getElementById("codingMode").classList.toggle("active",mode==="coding");
+
+ chat.innerHTML="";
+
+ addMessage("ai",mode==="general"
+ ? "Általános AI mód bekapcsolva! 💬 Miben segíthetek?"
+ : "Fejlesztői mód bekapcsolva! 💻 Küldd a kódot vagy a hibát, és megnézzük!");
+
+ input.placeholder=mode==="general"
+ ? "Kérdezz bármiről..."
+ : "Írd le a programozási feladatot...";
+}
+
+function addMessage(type,text){
  const message=document.createElement("div");
- message.className="message user";
- message.textContent=value;
+ message.className="message "+type;
+ message.textContent=text;
  chat.appendChild(message);
-
- const reply=document.createElement("div");
- reply.className="message ai";
- reply.textContent="Köszönöm! Az AI-motor még nincs csatlakoztatva. Ez a felület jelenleg bemutató módban működik.";
- chat.appendChild(reply);
-
- input.value="";
  chat.scrollTop=chat.scrollHeight;
 }
+
+async function sendMessage(){
+ const value=input.value.trim();
+ if(!value || sendButton.disabled)return;
+
+ addMessage("user",value);
+ conversation.push({role:"user",content:value});
+ input.value="";
+
+ statusText.textContent="A valódi AI-motor még nincs csatlakoztatva.";
+ addMessage("ai","Az üzenetedet megkaptam! A következő fejlesztési lépés az AI-motor bekötése lesz. Addig ez a felület előkészített bemutató módban működik.");
+}
+
+input.addEventListener("keydown",function(event){
+ if(event.key==="Enter" && !event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
+});
 </script>
+
 </body>
 </html>
