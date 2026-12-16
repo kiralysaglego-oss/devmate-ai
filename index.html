@@ -4,72 +4,150 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131b">
 <title>DevMate AI</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#10131b;color:#f1f3f8;
- font-family:Arial,sans-serif;min-height:100vh;
- display:flex;flex-direction:column
+ margin:0;
+ background:#10131b;
+ color:#f1f3f8;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ display:flex;
+ flex-direction:column
 }
+
 header{
- padding:16px 20px;background:#191e2a;
+ padding:16px 20px;
+ background:#191e2a;
  border-bottom:1px solid #303747;
- display:flex;align-items:center;gap:12px
+ display:flex;
+ align-items:center;
+ gap:12px
 }
+
 .logo{
- width:42px;height:42px;border-radius:13px;
- background:#6755ed;display:grid;place-items:center;
+ width:42px;
+ height:42px;
+ border-radius:13px;
+ background:#6755ed;
+ display:grid;
+ place-items:center;
  font-size:23px
 }
+
 header h2{margin:0;font-size:19px}
 header small{color:#9ba5ba}
+
 main{
- width:100%;max-width:850px;margin:auto;
- padding:20px;flex:1;display:flex;
- flex-direction:column;gap:17px
+ width:100%;
+ max-width:850px;
+ margin:auto;
+ padding:20px;
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ gap:17px
 }
+
 .welcome{text-align:center;margin:15px 0}
 .welcome h1{font-size:29px}
 .welcome p{color:#9ba5ba}
+
 .modes{display:flex;gap:10px}
+
 .mode{
- flex:1;background:#202737;border:1px solid #384258;
- padding:13px;border-radius:13px;color:white
+ flex:1;
+ background:#202737;
+ border:1px solid #384258;
+ padding:13px;
+ border-radius:13px;
+ color:white
 }
-.mode.active{background:#40358c;border:1px solid #8878ff}
-.mode small{display:block;color:#c1c8d8;margin-top:5px}
+
+.mode.active{
+ background:#40358c;
+ border:1px solid #8878ff
+}
+
+.mode small{
+ display:block;
+ color:#c1c8d8;
+ margin-top:5px
+}
+
 .chat{
- display:flex;flex-direction:column;gap:14px;
- overflow-y:auto;min-height:180px;max-height:48vh;
+ display:flex;
+ flex-direction:column;
+ gap:14px;
+ overflow-y:auto;
+ min-height:180px;
+ max-height:48vh;
  padding:5px
 }
+
 .message{
- padding:14px 17px;border-radius:15px;
- max-width:90%;line-height:1.6;
- white-space:pre-wrap;overflow-wrap:anywhere
+ padding:14px 17px;
+ border-radius:15px;
+ max-width:90%;
+ line-height:1.6;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere
 }
+
 .ai{background:#202737;align-self:flex-start}
 .user{background:#6755ed;align-self:flex-end}
+
 .input-area{
- display:flex;gap:10px;padding:12px;
- background:#202737;border:1px solid #384258;
+ display:flex;
+ gap:10px;
+ padding:12px;
+ background:#202737;
+ border:1px solid #384258;
  border-radius:17px
 }
+
 textarea{
- flex:1;background:transparent;color:white;
- border:0;outline:0;resize:none;
- font:inherit;min-height:45px;padding:10px
+ flex:1;
+ background:transparent;
+ color:white;
+ border:0;
+ outline:0;
+ resize:none;
+ font:inherit;
+ min-height:45px;
+ padding:10px
 }
+
 button{
- border:0;border-radius:12px;background:#6755ed;
- color:white;padding:12px 18px;font-weight:bold;
+ border:0;
+ border-radius:12px;
+ background:#6755ed;
+ color:white;
+ padding:12px 18px;
+ font-weight:bold;
  cursor:pointer
 }
+
 button:hover{background:#7969fa}
 button:disabled{opacity:.5;cursor:wait}
-.status{text-align:center;color:#9ba5ba;font-size:12px}
-footer{text-align:center;color:#78849a;font-size:12px;padding:15px}
+
+.status{
+ text-align:center;
+ color:#9ba5ba;
+ font-size:12px
+}
+
+footer{
+ text-align:center;
+ color:#78849a;
+ font-size:12px;
+ padding:15px
+}
+
 @media(max-width:500px){
  main{padding:14px}
  .welcome h1{font-size:24px}
@@ -77,6 +155,7 @@ footer{text-align:center;color:#78849a;font-size:12px;padding:15px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -88,17 +167,21 @@ footer{text-align:center;color:#78849a;font-size:12px;padding:15px}
 </header>
 
 <main>
+
  <div class="welcome">
   <h1>Üdvözöllek a DevMate AI-ban! 👋</h1>
   <p>Miben segíthetek ma?</p>
  </div>
 
  <div class="modes">
-  <button class="mode active" id="generalMode" onclick="setMode('general')">
+  <button class="mode active" id="generalMode"
+   onclick="setMode('general')">
    💬 Általános AI
    <small>Beszélgetés és kérdések</small>
   </button>
-  <button class="mode" id="codingMode" onclick="setMode('coding')">
+
+  <button class="mode" id="codingMode"
+   onclick="setMode('coding')">
    💻 Fejlesztői AI
    <small>Kódolás és hibakeresés</small>
   </button>
@@ -112,69 +195,202 @@ footer{text-align:center;color:#78849a;font-size:12px;padding:15px}
   </div>
  </div>
 
- <div class="status" id="status">Készen állok a beszélgetésre.</div>
+ <div class="status" id="status">
+  Az AI-modell még nincs betöltve.
+ </div>
 
  <div class="input-area">
-  <textarea id="prompt" placeholder="Írd ide az üzeneted..." rows="2"></textarea>
+  <textarea id="prompt"
+   placeholder="Írd ide az üzeneted..."
+   rows="2"></textarea>
+
   <button id="sendButton" onclick="sendMessage()">➤</button>
  </div>
+
 </main>
 
 <footer>DevMate AI • Saját fejlesztés</footer>
 
-<script>
-let currentMode="general";
-let conversation=[];
+<script type="module">
 
-const chat=document.getElementById("chat");
-const input=document.getElementById("prompt");
-const statusText=document.getElementById("status");
-const sendButton=document.getElementById("sendButton");
+import { pipeline, env } from
+ "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
 
-function setMode(mode){
- currentMode=mode;
- conversation=[];
+env.allowLocalModels = false;
+env.useBrowserCache = true;
 
- document.getElementById("generalMode").classList.toggle("active",mode==="general");
- document.getElementById("codingMode").classList.toggle("active",mode==="coding");
+let currentMode = "general";
+let conversation = [];
+let generator = null;
+let loading = false;
 
- chat.innerHTML="";
+const chat = document.getElementById("chat");
+const input = document.getElementById("prompt");
+const statusText = document.getElementById("status");
+const sendButton = document.getElementById("sendButton");
 
- addMessage("ai",mode==="general"
- ? "Általános AI mód bekapcsolva! 💬 Miben segíthetek?"
- : "Fejlesztői mód bekapcsolva! 💻 Küldd a kódot vagy a hibát, és megnézzük!");
+function systemMessage(){
 
- input.placeholder=mode==="general"
- ? "Kérdezz bármiről..."
- : "Írd le a programozási feladatot...";
+ if(currentMode === "coding"){
+  return {
+   role:"system",
+   content:
+    "Te a DevMate AI programozási asszisztense vagy. " +
+    "Segíts kódot írni, hibákat keresni és javítani. " +
+    "Magyarul válaszolj, érthetően és lépésről lépésre. " +
+    "A kódokat megfelelő kódblokkokban add meg."
+  };
+ }
+
+ return {
+  role:"system",
+  content:
+   "Te a DevMate AI általános mesterséges intelligencia asszisztense vagy. " +
+   "Válaszolj segítőkészen, pontosan és magyarul. " +
+   "Ha valamit nem tudsz, mondd el őszintén."
+ };
 }
 
 function addMessage(type,text){
- const message=document.createElement("div");
- message.className="message "+type;
- message.textContent=text;
+
+ const message = document.createElement("div");
+
+ message.className = "message " + type;
+ message.textContent = text;
+
  chat.appendChild(message);
- chat.scrollTop=chat.scrollHeight;
+ chat.scrollTop = chat.scrollHeight;
+}
+
+function setMode(mode){
+
+ currentMode = mode;
+ conversation = [];
+
+ document.getElementById("generalMode")
+  .classList.toggle("active",mode === "general");
+
+ document.getElementById("codingMode")
+  .classList.toggle("active",mode === "coding");
+
+ chat.innerHTML = "";
+
+ addMessage(
+  "ai",
+  mode === "general"
+   ? "Általános AI mód bekapcsolva! 💬 Miben segíthetek?"
+   : "Fejlesztői mód bekapcsolva! 💻 Küldd a kódodat vagy a hibát!"
+ );
+
+ input.placeholder = mode === "general"
+  ? "Kérdezz bármiről..."
+  : "Írd le a programozási feladatot...";
+}
+
+async function loadAI(){
+
+ if(generator) return;
+
+ statusText.textContent =
+  "Az AI-modell letöltése folyamatban van. Ez első alkalommal sokáig tarthat...";
+
+ generator = await pipeline(
+  "text-generation",
+  "onnx-community/Qwen2.5-0.5B-Instruct",
+  {
+   dtype:"q4",
+   device:"wasm"
+  }
+ );
+
+ statusText.textContent = "Az AI-modell betöltve!";
 }
 
 async function sendMessage(){
- const value=input.value.trim();
- if(!value || sendButton.disabled)return;
+
+ const value = input.value.trim();
+
+ if(!value || loading) return;
+
+ loading = true;
+ sendButton.disabled = true;
 
  addMessage("user",value);
- conversation.push({role:"user",content:value});
- input.value="";
+ input.value = "";
 
- statusText.textContent="A valódi AI-motor még nincs csatlakoztatva.";
- addMessage("ai","Az üzenetedet megkaptam! A következő fejlesztési lépés az AI-motor bekötése lesz. Addig ez a felület előkészített bemutató módban működik.");
+ try{
+
+  await loadAI();
+
+  statusText.textContent = "A DevMate AI gondolkodik...";
+
+  const messages = [
+   systemMessage(),
+   ...conversation.slice(-8),
+   {role:"user",content:value}
+  ];
+
+  const result = await generator(messages,{
+   max_new_tokens:180,
+   temperature:0.7,
+   do_sample:true
+  });
+
+  const generated = result[0].generated_text;
+
+  let answer = "";
+
+  if(Array.isArray(generated)){
+   const lastMessage = generated[generated.length - 1];
+   answer = lastMessage.content || "";
+  }else{
+   answer = String(generated);
+  }
+
+  if(!answer.trim()){
+   throw new Error("Az AI nem adott szöveges választ.");
+  }
+
+  addMessage("ai",answer);
+
+  conversation.push(
+   {role:"user",content:value},
+   {role:"assistant",content:answer}
+  );
+
+  statusText.textContent = "A DevMate AI készen áll.";
+
+ }catch(error){
+
+  console.error(error);
+
+  statusText.textContent = "Az AI betöltése vagy válaszadása sikertelen.";
+
+  addMessage(
+   "ai",
+   "Sajnos most hiba történt. Ellenőrizd az internetkapcsolatot, és próbáld újra. Részletek: " +
+   error.message
+  );
+
+ }finally{
+
+  loading = false;
+  sendButton.disabled = false;
+ }
 }
 
+window.setMode = setMode;
+window.sendMessage = sendMessage;
+
 input.addEventListener("keydown",function(event){
- if(event.key==="Enter" && !event.shiftKey){
+
+ if(event.key === "Enter" && !event.shiftKey){
   event.preventDefault();
   sendMessage();
  }
+
 });
+
 </script>
 
 </body>
