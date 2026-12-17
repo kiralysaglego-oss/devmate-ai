@@ -1,331 +1,318 @@
-
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DevMate AI</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #10131c;
-      color: white;
-    }
-    .container {
-      max-width: 850px;
-      margin: auto;
-      padding: 20px;
-    }
-    header {
-      text-align: center;
-      padding: 20px 0;
-    }
-    h1 { color: #70a5ff; margin-bottom: 8px; }
-    .subtitle { color: #aab3c5; }
-    .modes {
-      display: flex;
-      gap: 10px;
-      margin: 20px 0;
-    }
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 12px 16px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    .mode {
-      flex: 1;
-      background: #252c3b;
-      color: white;
-    }
-    .mode.active {
-      background: #3478ed;
-    }
-    #status {
-      background: #202838;
-      color: #c4d6ff;
-      padding: 12px;
-      border-radius: 10px;
-      margin-bottom: 15px;
-      font-size: 14px;
-    }
-    #chat {
-      height: 48vh;
-      min-height: 300px;
-      overflow-y: auto;
-      background: #191f2c;
-      border-radius: 12px;
-      padding: 15px;
-    }
-    .message {
-      padding: 12px;
-      margin: 10px 0;
-      border-radius: 10px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      line-height: 1.5;
-    }
-    .user {
-      background: #254c83;
-      margin-left: 12%;
-    }
-    .ai {
-      background: #303849;
-      margin-right: 12%;
-    }
-    .input-area {
-      display: flex;
-      gap: 8px;
-      margin-top: 15px;
-    }
-    input {
-      flex: 1;
-      min-width: 0;
-      padding: 14px;
-      border: 1px solid #414b60;
-      border-radius: 10px;
-      background: #202838;
-      color: white;
-      font-size: 16px;
-    }
-    #send, #load {
-      background: #3478ed;
-      color: white;
-    }
-    #load {
-      width: 100%;
-      margin: 12px 0;
-    }
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    footer {
-      color: #8490a5;
-      text-align: center;
-      font-size: 12px;
-      margin-top: 20px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10182b">
+<title>DevMate AI 2.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--panel:#141f35;--line:#293a59;--blue:#438cff;--muted:#a8b7d2;--text:#edf3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Arial,sans-serif}
+header{padding:22px 16px;text-align:center;background:#111d34;border-bottom:1px solid var(--line)}
+header h1{margin:0;color:#83b7ff;font-size:27px}header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:920px;margin:auto;padding:16px;display:grid;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
+h2{font-size:17px;margin:0 0 12px;color:#a8ceff}
+#status{font-size:13px;color:#9edbb2}#chat{height:min(48vh,470px);min-height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.msg{max-width:94%;padding:11px 13px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:#2459a4}.msg.bot{align-self:flex-start;background:#202e49}
+.msg .meta{display:block;color:#aabbd7;font-size:11px;margin-top:7px}
+textarea,input,select{width:100%;border:1px solid #3a4d6e;background:#0d1729;color:var(--text);border-radius:10px;padding:12px;font:inherit}
+textarea{resize:vertical;min-height:75px}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.secondary{background:#33445f}.danger{background:#87434a}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.small{font-size:12px;color:var(--muted)}.result,.memory{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:9px}
+a{color:#8fc2ff;overflow-wrap:anywhere}.source{font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:12px;padding:8px}
+.tag{display:inline-block;background:#203b60;color:#b9d8ff;padding:3px 8px;border-radius:99px;font-size:11px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1221;padding:12px;border-radius:9px;overflow:auto}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 16px 25px}
+@media(min-width:760px){main{grid-template-columns:1.2fr .8fr}main>.wide{grid-column:1/-1}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>DevMate AI</h1>
-      <div class="subtitle">A saját AI-asszisztensed</div>
-    </header>
+<header>
+<h1>🧠 DevMate AI 2.0</h1>
+<p>Saját logika · internetes kutatás · jóváhagyásos tudásbővítés</p>
+</header>
+<main>
+<section class="panel wide">
+<strong>Rendszerállapot</strong>
+<p id="status">● Saját logika aktív · nincs helyi AI-modell betöltve</p>
+<p class="small">Ez egy böngészőben futó prototípus. Nem küld üzenetet AI-szolgáltatónak. A keresés nyilvános forrásokat használ; a találatok nem feltétlenül teljesek vagy hibátlanok.</p>
+</section>
 
-    <div class="modes">
-      <button class="mode active" id="general">Általános AI</button>
-      <button class="mode" id="developer">Fejlesztői AI</button>
-    </div>
+<section class="panel">
+<h2>💬 Beszélgetés</h2>
+<div id="chat" aria-live="polite">
+<div class="msg bot">Szia! Én vagyok a DevMate AI 2.0 prototípusa. Saját szabályokkal dolgozom, tudok egyszerű kérdéseket értelmezni, keresést indítani, és jóváhagyással tudást menteni. Miben segíthetek?</div>
+</div>
+<textarea id="message" placeholder="Írd ide az üzeneted... (Enter = küldés, Shift+Enter = új sor)"></textarea>
+<div class="row" style="margin-top:8px">
+<button id="send">Üzenet küldése</button>
+<button id="resetChat" class="secondary">Beszélgetés ürítése</button>
+</div>
+</section>
 
-    <div id="status">
-      Az AI-modell még nincs betöltve.
-    </div>
+<section class="panel">
+<h2>🧭 Mit tud most?</h2>
+<div class="result"><span class="tag">Saját logika</span><p class="small">Egyszerű szándékfelismerés, témabesorolás és szabályalapú válaszok.</p></div>
+<div class="result"><span class="tag">Érzelmi jelzések</span><p class="small">A szöveg hangulatára utaló jeleket keres; nem érez, és nem tud biztos diagnózist adni.</p></div>
+<div class="result"><span class="tag">Internet</span><p class="small">Wikipedia kereső API és közvetlen forráslinkek. Ez nem teljes webes kereső.</p></div>
+<div class="result"><span class="tag">Tanulás</span><p class="small">Csak a jóváhagyott, általad kiválasztott információkat menti a böngésző tárhelyére.</p></div>
+</section>
 
-    <button id="load">AI-modell betöltése</button>
+<section class="panel">
+<h2>🔎 Internetes keresés</h2>
+<input id="searchQuery" placeholder="Mit keressen a DevMate?">
+<button id="searchBtn" style="width:100%;margin-top:8px">Keresés indítása</button>
+<div id="results" aria-live="polite"></div>
+</section>
 
-    <div id="chat">
-      <div class="message ai">
-        Szia! Én vagyok a DevMate AI.
-        Válassz módot, töltsd be az AI-modellt,
-        és utána beszélgethetünk.
-      </div>
-    </div>
+<section class="panel">
+<h2>📚 Saját tudásbázis</h2>
+<p class="small">A mentett tudás ezen a böngészőn és eszközön marad. Böngészőadatok törlésekor elveszhet.</p>
+<div id="knowledgeCount" class="small">Mentett elemek: 0</div>
+<div id="knowledgeList"></div>
+<div class="row" style="margin-top:10px">
+<button id="exportKnowledge" class="secondary">Tudás exportálása</button>
+<button id="importKnowledge" class="secondary">Tudás importálása</button>
+<input id="importFile" type="file" accept="application/json" hidden>
+</div>
+</section>
 
-    <div class="input-area">
-      <input id="message" type="text"
-        placeholder="Írd ide az üzenetedet...">
-      <button id="send">Küldés</button>
-    </div>
+<section class="panel">
+<h2>🧩 Programozási segéd</h2>
+<p class="small">Egyszerű HTML/CSS/JavaScript mintákat és magyarázatokat ad. Összetett kódot nem tud automatikusan futtatni vagy teljes körűen ellenőrizni.</p>
+<div id="codingHint" class="small">Kérdezz például: „Mutass egy egyszerű HTML-oldalt.”</div>
+</section>
 
-    <footer>
-      DevMate AI – kísérleti, böngészőben futó változat
-    </footer>
-  </div>
+<section class="panel wide">
+<h2>ℹ️ Fontos korlátok és adatvédelem</h2>
+<ul class="small">
+<li>Nem valódi általános nyelvi modell; nincs benne emberi szintű gondolkodás vagy érzelem.</li>
+<li>Az internetes kereséshez hálózat és a kereső API elérhetősége kell. A mostani kereső főként Wikipédiát használ.</li>
+<li>Ne ments személyes, jelszóval, banki adattal vagy más érzékeny adattal kapcsolatos információt.</li>
+<li>A böngésző helyi tárhelye nem felhőszinkronizált és nem titkosított adatbázis.</li>
+</ul>
+</section>
+</main>
+<footer>DevMate AI 2.0 · kísérleti, helyben futó prototípus</footer>
 
-  <script type="module">
-    import { pipeline, env } from
-      "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+<script>
+"use strict";
 
-    env.allowLocalModels = false;
-    env.useBrowserCache = true;
-
-    const statusText = document.getElementById("status");
-    const chat = document.getElementById("chat");
-    const input = document.getElementById("message");
-    const sendButton = document.getElementById("send");
-    const loadButton = document.getElementById("load");
-    const generalButton = document.getElementById("general");
-    const developerButton = document.getElementById("developer");
-
-    let generator = null;
-    let loading = false;
-    let sending = false;
-    let currentMode = "general";
-    let conversation = [];
-
-    function addMessage(type, text) {
-      const div = document.createElement("div");
-      div.className = "message " + type;
-      div.textContent = text;
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-    }
-
-    function setMode(mode) {
-      currentMode = mode;
-      conversation = [];
-
-      generalButton.classList.toggle(
-        "active", mode === "general"
-      );
-      developerButton.classList.toggle(
-        "active", mode === "developer"
-      );
-
-      addMessage(
-        "ai",
-        mode === "general"
-          ? "Általános AI mód kiválasztva."
-          : "Fejlesztői AI mód kiválasztva."
-      );
-    }
-
-    generalButton.addEventListener("click", () => {
-      setMode("general");
+/* ===== 1. MEMÓRIA / TUDÁSBÁZIS MODUL ===== */
+const STORE_KEY = "devmate_v2_knowledge";
+const HISTORY_KEY = "devmate_v2_history";
+const Knowledge = {
+  items: [],
+  load() {
+    try { this.items = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
+    catch { this.items = []; }
+    this.render();
+  },
+  save() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(this.items));
+    this.render();
+  },
+  add(item) {
+    const title = String(item.title || "Mentett információ").slice(0,180);
+    const text = String(item.text || "").slice(0,5000);
+    if (!text.trim()) return false;
+    const duplicate = this.items.some(x => x.title === title && x.text === text);
+    if (duplicate) return false;
+    this.items.unshift({title, text, source:item.source || "", savedAt:new Date().toISOString()});
+    this.items = this.items.slice(0,300);
+    this.save();
+    return true;
+  },
+  find(query) {
+    const terms = normalize(query).split(/\s+/).filter(w => w.length > 2);
+    if (!terms.length) return [];
+    return this.items.map(item => {
+      const haystack = normalize(item.title + " " + item.text);
+      return {item, score:terms.reduce((n,term) => n + (haystack.includes(term) ? 1 : 0),0)};
+    }).filter(x => x.score > 0).sort((a,b) => b.score-a.score).slice(0,4);
+  },
+  render() {
+    document.getElementById("knowledgeCount").textContent = "Mentett elemek: " + this.items.length;
+    const root = document.getElementById("knowledgeList");
+    root.replaceChildren();
+    this.items.forEach((item,index) => {
+      const card = document.createElement("div"); card.className = "memory";
+      const title = document.createElement("strong"); title.textContent = item.title;
+      const body = document.createElement("p"); body.className = "small"; body.textContent = item.text;
+      const del = document.createElement("button"); del.className = "danger"; del.textContent = "Törlés";
+      del.onclick = () => { this.items.splice(index,1); this.save(); };
+      card.append(title,body);
+      if (item.source) {
+        const link = document.createElement("a"); link.href = item.source; link.target="_blank";
+        link.rel="noopener noreferrer"; link.textContent="Forrás"; link.className="source"; card.append(link);
+      }
+      card.append(del); root.append(card);
     });
+  }
+};
 
-    developerButton.addEventListener("click", () => {
-      setMode("developer");
-    });
+/* ===== 2. BESZÉLGETÉSI ELŐZMÉNY MODUL ===== */
+const Conversation = {
+  history: [],
+  add(role,text) {
+    this.history.push({role,text:String(text).slice(0,6000),at:Date.now()});
+    this.history = this.history.slice(-30);
+    try { localStorage.setItem(HISTORY_KEY,JSON.stringify(this.history)); } catch {}
+  },
+  clear() { this.history=[]; try{localStorage.removeItem(HISTORY_KEY);}catch{} }
+};
 
-    async function loadAI() {
-      if (generator || loading) return;
+/* ===== 3. SZÖVEGÉRTELMEZŐ ÉS ÉRZELMI JELZÉS MODUL ===== */
+function normalize(s) {
+  return String(s).toLocaleLowerCase("hu-HU").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
+const Understanding = {
+  detectEmotion(text) {
+    const t = normalize(text);
+    const groups = [
+      {name:"szomorúság vagy csalódottság",words:["szomoru","csalodott","rosszul vagyok","szomorkodom","elvesztettem","maganyos"]},
+      {name:"stressz vagy aggodalom",words:["felek","aggodom","stresszes","ideges vagyok","panikolok","izgulok"]},
+      {name:"öröm vagy lelkesedés",words:["boldog","orulok","szuper","kiraly","sikerult","lelkes"]},
+      {name:"düh vagy frusztráció",words:["merge","idegesit","elegem van","bosszant","utalom","frusztralt"]},
+      {name:"bizonytalanság",words:["nem tudom","bizonytalan","osszezavarodtam","tanacstalan"]}
+    ];
+    for (const group of groups) if (group.words.some(w=>t.includes(w))) return group.name;
+    return "nem egyértelmű érzelmi jelzés";
+  },
+  intent(text) {
+    const t=normalize(text);
+    if (/(szia|hello|helló|jo napot|üdv)/.test(t)) return "greeting";
+    if (/(keress|nezz utana|kutass|mi tortent|legfrissebb|aktualis)/.test(t)) return "search";
+    if (/(html|css|javascript|programoz|kod|weboldal|hiba)/.test(t)) return "coding";
+    if (/(tanuld meg|mentsd el|jegyezd meg|tudasbazisba)/.test(t)) return "learn";
+    if (/(koszi|köszönöm)/.test(t)) return "thanks";
+    return "general";
+  }
+};
 
-      loading = true;
-      loadButton.disabled = true;
-      statusText.textContent =
-        "Az AI-modell letöltése folyamatban van. Ez eltarthat egy ideig...";
+/* ===== 4. INTERNETES KERESŐ MODUL ===== */
+const WebSearch = {
+  async search(query) {
+    const url = "https://hu.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+      encodeURIComponent(query) + "&format=json&origin=*&srlimit=6";
+    const response = await fetch(url,{headers:{"Accept":"application/json"}});
+    if (!response.ok) throw new Error("A kereső jelenleg nem érhető el.");
+    const data = await response.json();
+    return (data.query?.search || []).map(x => ({
+      title:x.title,
+      snippet:x.snippet.replace(/<[^>]*>/g,""),
+      url:"https://hu.wikipedia.org/wiki/"+encodeURIComponent(x.title.replace(/ /g,"_"))
+    }));
+  }
+};
 
-      try {
-        generator = await pipeline(
-          "text-generation",
-          "onnx-community/Qwen2.5-0.5B-Instruct",
-          {
-            dtype: "q4",
-            device: "wasm"
-          }
-        );
+/* ===== 5. SAJÁT KÖVETKEZTETÉSI ÉS VÁLASZMODUL ===== */
+const Reasoning = {
+  answer(text) {
+    const t=normalize(text);
+    const intent=Understanding.intent(text);
+    const emotion=Understanding.detectEmotion(text);
+    const learned=Knowledge.find(text);
 
-        statusText.textContent =
-          "Az AI-modell sikeresen betöltődött!";
-        addMessage("ai", "Az AI készen áll! Kérdezz bátran.");
-      } catch (error) {
-        generator = null;
-        statusText.textContent =
-          "Nem sikerült betölteni az AI-modellt: " +
-          (error.message || String(error));
-
-        addMessage(
-          "ai",
-          "Hiba történt a modell betöltésekor. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
-        );
-      } finally {
-        loading = false;
-        loadButton.disabled = false;
-      }
+    if (intent==="greeting") return "Szia! Miben segíthetek? Megpróbálom értelmezni a kérdésedet, a saját tudásomból válaszolni, vagy szükség esetén keresést indítani.";
+    if (intent==="thanks") return "Szívesen! Ha szeretnéd, folytathatjuk a feladatot.";
+    if (learned.length) return "A saját tudásbázisomban találtam kapcsolódó információt:\n\n"+learned.map(x=>"• "+x.item.title+": "+x.item.text).join("\n\n")+"\n\nHa naprakész vagy részletesebb válasz kell, érdemes internetes keresést is végezni.";
+    if (intent==="coding" && (t.includes("html") || t.includes("weboldal"))) {
+      return "A HTML a weboldal szerkezetét írja le, a CSS a megjelenését, a JavaScript pedig az interaktív működését. Írd le, pontosan milyen oldalt vagy funkciót szeretnél, és készítek hozzá egy mintát.";
     }
-
-    loadButton.addEventListener("click", loadAI);
-
-    async function sendMessage() {
-      const value = input.value.trim();
-
-      if (!value || sending) return;
-
-      if (!generator) {
-        addMessage(
-          "ai",
-          "Először töltsd be az AI-modellt a fenti gombbal!"
-        );
-        return;
-      }
-
-      sending = true;
-      sendButton.disabled = true;
-
-      addMessage("user", value);
-      input.value = "";
-
-      const systemPrompt = currentMode === "developer"
-        ? "Te a DevMate AI fejlesztői asszisztense vagy. Segíts programozásban, kódírásban és hibakeresésben. Magyarul válaszolj, világosan és pontosan."
-        : "Te a DevMate AI általános asszisztense vagy. Segíts a felhasználónak a kérdéseiben. Magyarul válaszolj, érthetően és hasznosan.";
-
-      conversation.push({ role: "user", content: value });
-
-      const recentMessages = conversation.slice(-8);
-
-      const prompt =
-        "<|im_start|>system\n" + systemPrompt +
-        "<|im_end|>\n" +
-        recentMessages.map(item =>
-          "<|im_start|>" + item.role + "\n" +
-          item.content + "<|im_end|>"
-        ).join("\n") +
-        "\n<|im_start|>assistant\n";
-
-      statusText.textContent = "A DevMate AI gondolkodik...";
-
-      try {
-        const result = await generator(prompt, {
-          max_new_tokens: 180,
-          do_sample: true,
-          temperature: 0.7,
-          top_p: 0.9
-        });
-
-        let answer = result[0].generated_text || "";
-        answer = answer.slice(prompt.length);
-        answer = answer.split("<|im_end|>")[0].trim();
-
-        if (!answer) {
-          answer = "Most nem sikerült választ létrehoznom. Próbáld újra!";
-        }
-
-        addMessage("ai", answer);
-
-        conversation.push({
-          role: "assistant",
-          content: answer
-        });
-
-        statusText.textContent = "A DevMate AI csatlakoztatva van.";
-      } catch (error) {
-        statusText.textContent =
-          "Hiba történt a válasz létrehozásakor.";
-
-        addMessage(
-          "ai",
-          "Hiba: " + (error.message || String(error))
-        );
-      } finally {
-        sending = false;
-        sendButton.disabled = false;
-      }
+    if (intent==="coding" && t.includes("javascript")) return "A JavaScript a böngészőben futó programozási nyelv. Eseményeket kezelhet, adatokat dolgozhat fel, és dinamikusan módosíthatja a weboldalt. Küldd el a kódot és a hibaüzenetet, ha javítást szeretnél.";
+    if (emotion!=="nem egyértelmű érzelmi jelzés") {
+      return "A szavaid alapján úgy tűnik, "+emotion+" lehet jelen. Lehet, hogy félreértem, ezért nem szeretnék feltételezni helyetted semmit. Elmondod, mi történt, vagy miben lenne most a leghasznosabb segítség?";
     }
+    return "Értelmeztem az üzenetedet, de a saját beépített tudásom alapján még nem tudok megbízható, pontos választ adni. Megpróbálhatok utánanézni az interneten. A keresési találatokat forrásként mutatom meg, nem kezelem őket automatikusan igazságként.";
+  }
+};
 
-    sendButton.addEventListener("click", sendMessage);
+/* ===== 6. FELÜLET / ÜZENETKEZELŐ MODUL ===== */
+const UI = {
+  addMessage(text,role) {
+    const node=document.createElement("div"); node.className="msg "+role; node.textContent=text;
+    document.getElementById("chat").append(node);
+    document.getElementById("chat").scrollTop=document.getElementById("chat").scrollHeight;
+  },
+  status(text) { document.getElementById("status").textContent="● "+text; },
+  async showSearch(query, target) {
+    target.replaceChildren();
+    const loading=document.createElement("p"); loading.className="small"; loading.textContent="Keresés folyamatban…"; target.append(loading);
+    try {
+      const results=await WebSearch.search(query); target.replaceChildren();
+      if (!results.length) { target.textContent="Nem találtam eredményt."; return; }
+      results.forEach(result=>{
+        const card=document.createElement("article"); card.className="result";
+        const title=document.createElement("strong"); title.textContent=result.title;
+        const p=document.createElement("p"); p.className="small"; p.textContent=result.snippet;
+        const link=document.createElement("a"); link.href=result.url; link.target="_blank"; link.rel="noopener noreferrer"; link.textContent="Forrás megnyitása"; link.className="source";
+        const save=document.createElement("button"); save.textContent="Jóváhagyom és elmentem";
+        save.onclick=()=>{ const ok=Knowledge.add({title:result.title,text:result.snippet,source:result.url}); save.textContent=ok?"Elmentve ✓":"Már mentve van"; save.disabled=true; };
+        card.append(title,p,link,save); target.append(card);
+      });
+    } catch(error) {
+      target.replaceChildren(); const p=document.createElement("p"); p.className="small"; p.textContent="A keresés sikertelen: "+error.message+" Ellenőrizd az internetkapcsolatot."; target.append(p);
+    }
+  },
+  async send() {
+    const input=document.getElementById("message"); const text=input.value.trim();
+    if (!text) return;
+    input.value=""; this.addMessage(text,"user"); Conversation.add("user",text);
+    const emotion=Understanding.detectEmotion(text);
+    const intent=Understanding.intent(text);
+    this.status("Üzenet értelmezése…");
+    const answer=Reasoning.answer(text);
+    this.addMessage(answer,"bot"); Conversation.add("assistant",answer);
+    const needsSearch=intent==="search" || (intent==="general" && !Knowledge.find(text).length && answer.startsWith("Értelmeztem"));
+    if (needsSearch) {
+      this.status("Internetes keresés…");
+      const resultsBox=document.getElementById("results");
+      document.getElementById("searchQuery").value=text;
+      await this.showSearch(text,resultsBox);
+      this.addMessage("Elkészültek a keresési találatok. Nézd át a forrásokat; csak a „Jóváhagyom és elmentem” gombbal kerül információ a tudásbázisba.","bot");
+    }
+    this.status("Készen áll · érzelmi jelzés: "+emotion);
+  }
+};
 
-    input.addEventListener("keydown", event => {
-      if (event.key === "Enter") {
-        sendMessage();
-      }
-    });
-  </script>
+/* ===== 7. ESEMÉNYEK ===== */
+document.getElementById("send").addEventListener("click",()=>UI.send());
+document.getElementById("message").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();UI.send();}
+});
+document.getElementById("resetChat").addEventListener("click",()=>{
+  document.getElementById("chat").replaceChildren(); Conversation.clear();
+  UI.addMessage("Új beszélgetés indult. Miben segíthetek?","bot");
+});
+document.getElementById("searchBtn").addEventListener("click",()=>{
+  const q=document.getElementById("searchQuery").value.trim();
+  if(q) UI.showSearch(q,document.getElementById("results"));
+});
+document.getElementById("exportKnowledge").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(Knowledge.items,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  a.href=url;a.download="devmate-tudasbazis.json";a.click();URL.revokeObjectURL(url);
+});
+document.getElementById("importKnowledge").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",async e=>{
+  const file=e.target.files?.[0]; if(!file)return;
+  try {
+    const data=JSON.parse(await file.text());
+    if(!Array.isArray(data))throw new Error();
+    data.slice(0,300).forEach(item=>Knowledge.add(item));
+    alert("A tudásbázis importálása befejeződött.");
+  } catch { alert("Nem sikerült beolvasni ezt a JSON-fájlt."); }
+  e.target.value="";
+});
+
+Knowledge.load();
+UI.status("Saját logika aktív · nincs helyi modell");
+</script>
 </body>
 </html>
