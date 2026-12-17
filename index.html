@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10182b">
-<title>DevMate AI 2.1</title>
+<title>DevMate AI 3.0</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1120;--panel:#141f35;--line:#293a59;--blue:#438cff;--muted:#a8b7d2;--text:#edf3ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Arial,sans-serif}
@@ -16,405 +16,145 @@ h2{font-size:17px;margin:0 0 12px;color:#a8ceff}
 #status{font-size:13px;color:#9edbb2}#chat{height:min(48vh,470px);min-height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
 .msg{max-width:94%;padding:11px 13px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.user{align-self:flex-end;background:#2459a4}.msg.bot{align-self:flex-start;background:#202e49}
-.msg .meta{display:block;color:#aabbd7;font-size:11px;margin-top:7px}
-textarea,input,select{width:100%;border:1px solid #3a4d6e;background:#0d1729;color:var(--text);border-radius:10px;padding:12px;font:inherit}
+textarea,input{width:100%;border:1px solid #3a4d6e;background:#0d1729;color:var(--text);border-radius:10px;padding:12px;font:inherit}
 textarea{resize:vertical;min-height:75px}
 button{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
 button:disabled{opacity:.5;cursor:wait}.secondary{background:#33445f}.danger{background:#87434a}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
 .small{font-size:12px;color:var(--muted)}.result,.memory{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:9px}
 a{color:#8fc2ff;overflow-wrap:anywhere}.source{font-size:12px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:12px;padding:8px}
 .tag{display:inline-block;background:#203b60;color:#b9d8ff;padding:3px 8px;border-radius:99px;font-size:11px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1221;padding:12px;border-radius:9px;overflow:auto}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 16px 25px}
 @media(min-width:760px){main{grid-template-columns:1.2fr .8fr}main>.wide{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<header>
-<h1>🧠 DevMate AI 2.1</h1>
-<p>Saját logika · internetes kutatás · jóváhagyásos tudásbővítés</p>
-</header>
+<header><h1>🧠 DevMate AI 3.0</h1><p>Több tantárgy · több nyelv · matematika · internetes kutatás</p></header>
 <main>
 <section class="panel wide">
 <strong>Rendszerállapot</strong>
-<p id="status">● Saját logika aktív · nincs helyi AI-modell betöltve</p>
-<p class="small">Ez egy böngészőben futó prototípus. Nem küld üzenetet AI-szolgáltatónak. A keresés nyilvános forrásokat használ; a találatok nem feltétlenül teljesek vagy hibátlanok.</p>
+<p id="status">● Saját tudás és matematikai modul aktív</p>
+<p class="small">Ez egy ingyenes, böngészőben futó oktatási prototípus. Beépített ismereteket, matematikai szabályokat és Wikipédia-keresést használ; nem teljes értékű nyelvi modell.</p>
 </section>
 <section class="panel">
 <h2>💬 Beszélgetés</h2>
-<div id="chat" aria-live="polite">
-<div class="msg bot">Szia! Én vagyok a DevMate AI 2.1 prototípusa. Egyszerű kérdéseket értelmezek, matematikai feladatokat számolok, keresést indíthatok, és jóváhagyással tudást menthetek. Miben segíthetek?</div>
-</div>
-<textarea id="message" placeholder="Írd ide az üzeneted... (Enter = küldés, Shift+Enter = új sor)"></textarea>
-<div class="row" style="margin-top:8px">
-<button id="send">Üzenet küldése</button>
-<button id="resetChat" class="secondary">Beszélgetés ürítése</button>
-</div>
+<div id="chat" aria-live="polite"><div class="msg bot">Szia! Én vagyok a DevMate AI 3.0. Segítek tanulni, számolni, tantárgyi kérdésekben és egyszerű nyelvi kérdésekben. Ha valamire nem tudom a választ, megpróbálok utánanézni az interneten.</div></div>
+<textarea id="message" placeholder="Írd ide a kérdésed... (Enter = küldés, Shift+Enter = új sor)"></textarea>
+<div class="row" style="margin-top:8px"><button id="send">Üzenet küldése</button><button id="resetChat" class="secondary">Beszélgetés ürítése</button></div>
 </section>
 <section class="panel">
-<h2>🧭 Mit tud most?</h2>
-<div class="result"><span class="tag">Saját logika</span><p class="small">Egyszerű szándékfelismerés, témabesorolás és szabályalapú válaszok.</p></div>
-<div class="result"><span class="tag">Matematika</span><p class="small">Alapműveletek, zárójelek és műveleti sorrend kezelése.</p></div>
-<div class="result"><span class="tag">Érzelmi jelzések</span><p class="small">A szöveg hangulatára utaló jeleket keres; nem érez, és nem tud biztos diagnózist adni.</p></div>
-<div class="result"><span class="tag">Internet</span><p class="small">Wikipedia kereső API és közvetlen forráslinkek. Ez nem teljes webes kereső.</p></div>
-<div class="result"><span class="tag">Tanulás</span><p class="small">Csak a jóváhagyott, általad kiválasztott információkat menti a böngésző tárhelyére.</p></div>
+<h2>📘 Tantárgyak</h2>
+<div class="result"><span class="tag">Matematika</span><p class="small">Alapműveletek, zárójelek, műveleti sorrend és százalékszámítás.</p></div>
+<div class="result"><span class="tag">Természettudományok</span><p class="small">Fizika, kémia, biológia és földrajz: beépített alapok és internetes keresés.</p></div>
+<div class="result"><span class="tag">Nyelvek</span><p class="small">Magyar és néhány gyakori angol, német, ukrán kifejezés; más kérdésekhez keresés.</p></div>
+<div class="result"><span class="tag">Egyéb tantárgyak</span><p class="small">Történelem, irodalom és más témák esetén is megpróbál keresni.</p></div>
 </section>
 <section class="panel">
 <h2>🔎 Internetes keresés</h2>
 <input id="searchQuery" placeholder="Mit keressen a DevMate?">
-<button id="searchBtn" style="width:100%;margin-top:8px">Keresés indítása</button>
-<div id="results" aria-live="polite"></div>
+<button id="searchBtn" style="width:100%;margin-top:8px">Keresés indítása</button><div id="results" aria-live="polite"></div>
 </section>
 <section class="panel">
-<h2>📚 Saját tudásbázis</h2>
-<p class="small">A mentett tudás ezen a böngészőn és eszközön marad. Böngészőadatok törlésekor elveszhet.</p>
-<div id="knowledgeCount" class="small">Mentett elemek: 0</div>
-<div id="knowledgeList"></div>
-<div class="row" style="margin-top:10px">
-<button id="exportKnowledge" class="secondary">Tudás exportálása</button>
-<button id="importKnowledge" class="secondary">Tudás importálása</button>
-<input id="importFile" type="file" accept="application/json" hidden>
-</div>
+<h2>📚 Saját tudásbázis</h2><p class="small">A mentett tudás ezen a böngészőn és eszközön marad.</p>
+<div id="knowledgeCount" class="small">Mentett elemek: 0</div><div id="knowledgeList"></div>
+<div class="row" style="margin-top:10px"><button id="exportKnowledge" class="secondary">Tudás exportálása</button><button id="importKnowledge" class="secondary">Tudás importálása</button><input id="importFile" type="file" accept="application/json" hidden></div>
 </section>
-<section class="panel">
-<h2>🧩 Programozási segéd</h2>
-<p class="small">Egyszerű HTML/CSS/JavaScript mintákat és magyarázatokat ad. Összetett kódot nem tud automatikusan futtatni vagy teljes körűen ellenőrizni.</p>
-<div id="codingHint" class="small">Kérdezz például: „Mutass egy egyszerű HTML-oldalt.”</div>
-</section>
-<section class="panel wide">
-<h2>ℹ️ Fontos korlátok és adatvédelem</h2>
-<ul class="small">
-<li>Nem valódi általános nyelvi modell; nincs benne emberi szintű gondolkodás vagy érzelem.</li>
-<li>Az internetes kereséshez hálózat és a kereső API elérhetősége kell. A mostani kereső főként Wikipédiát használ.</li>
-<li>Ne ments személyes, jelszóval, banki adattal vagy más érzékeny adattal kapcsolatos információt.</li>
-<li>A böngésző helyi tárhelye nem felhőszinkronizált és nem titkosított adatbázis.</li>
-</ul>
-</section>
-</main>
-<footer>DevMate AI 2.1 · kísérleti, helyben futó prototípus</footer>
+<section class="panel wide"><h2>ℹ️ Fontos tudnivaló</h2><p class="small">A DevMate nem tud garantáltan minden tantárgyi kérdésre helyes választ adni. A keresési találatokat ellenőrizd, különösen házi feladatnál és fontos tényeknél. Ne adj meg személyes vagy jelszóval kapcsolatos adatokat.</p></section>
+</main><footer>DevMate AI 3.0 · ingyenes, kísérleti oktatási prototípus</footer>
 <script>
 "use strict";
-
-/* ===== 1. MEMÓRIA / TUDÁSBÁZIS MODUL ===== */
-const STORE_KEY = "devmate_v2_knowledge";
-const HISTORY_KEY = "devmate_v2_history";
-
-function normalize(s) {
-  return String(s).toLocaleLowerCase("hu-HU")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
-}
-
-const Knowledge = {
-  items: [],
-  load() {
-    try {
-      const stored = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
-      this.items = Array.isArray(stored) ? stored : [];
-    } catch { this.items = []; }
-    this.render();
-  },
-  save() {
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(this.items));
-      this.render();
-    } catch {
-      alert("Nem sikerült menteni. Lehet, hogy megtelt a böngésző tárhelye.");
-    }
-  },
-  add(item) {
-    const title = String(item.title || "Mentett információ").slice(0,180);
-    const text = String(item.text || "").slice(0,5000);
-    if (!text.trim()) return false;
-    const duplicate = this.items.some(x => x.title === title && x.text === text);
-    if (duplicate) return false;
-    this.items.unshift({title, text, source:item.source || "", savedAt:new Date().toISOString()});
-    this.items = this.items.slice(0,300);
-    this.save();
-    return true;
-  },
-  find(query) {
-    const terms = normalize(query).split(/\s+/).filter(w => w.length > 2);
-    if (!terms.length) return [];
-    return this.items.map(item => {
-      const haystack = normalize(item.title + " " + item.text);
-      return {item, score:terms.reduce((n,term) => n + (haystack.includes(term) ? 1 : 0),0)};
-    }).filter(x => x.score > 0).sort((a,b) => b.score-a.score).slice(0,4);
-  },
-  render() {
-    document.getElementById("knowledgeCount").textContent = "Mentett elemek: " + this.items.length;
-    const root = document.getElementById("knowledgeList");
-    root.replaceChildren();
-    this.items.forEach((item,index) => {
-      const card = document.createElement("div"); card.className = "memory";
-      const title = document.createElement("strong"); title.textContent = item.title;
-      const body = document.createElement("p"); body.className = "small"; body.textContent = item.text;
-      const del = document.createElement("button"); del.className = "danger"; del.textContent = "Törlés";
-      del.onclick = () => { this.items.splice(index,1); this.save(); };
-      card.append(title,body);
-      if (item.source) {
-        const link = document.createElement("a"); link.href = item.source; link.target="_blank";
-        link.rel="noopener noreferrer"; link.textContent="Forrás"; link.className="source"; card.append(link);
-      }
-      card.append(del); root.append(card);
-    });
-  }
+const STORE_KEY="devmate_v3_knowledge", HISTORY_KEY="devmate_v3_history";
+function normalize(s){return String(s).toLocaleLowerCase("hu-HU").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").trim();}
+const Knowledge={
+ items:[],
+ load(){try{const x=JSON.parse(localStorage.getItem(STORE_KEY)||"[]");this.items=Array.isArray(x)?x:[]}catch{this.items=[]}this.render()},
+ save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(this.items));this.render()}catch{alert("Nem sikerült menteni a böngésző tárhelyére.")}},
+ add(item){const title=String(item.title||"Mentett információ").slice(0,180),text=String(item.text||"").slice(0,5000);if(!text.trim()||this.items.some(x=>x.title===title&&x.text===text))return false;this.items.unshift({title,text,source:item.source||"",savedAt:new Date().toISOString()});this.items=this.items.slice(0,300);this.save();return true},
+ find(q){const terms=normalize(q).split(/\s+/).filter(x=>x.length>2);return this.items.map(item=>({item,score:terms.filter(t=>normalize(item.title+" "+item.text).includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3)},
+ render(){document.getElementById("knowledgeCount").textContent="Mentett elemek: "+this.items.length;const root=document.getElementById("knowledgeList");root.replaceChildren();this.items.forEach((it,i)=>{const d=document.createElement("div");d.className="memory";const b=document.createElement("strong");b.textContent=it.title;const p=document.createElement("p");p.className="small";p.textContent=it.text;const del=document.createElement("button");del.className="danger";del.textContent="Törlés";del.onclick=()=>{this.items.splice(i,1);this.save()};d.append(b,p,del);if(it.source){const a=document.createElement("a");a.href=it.source;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Forrás";d.append(a)}root.append(d)})}
 };
-
-/* ===== 2. BESZÉLGETÉSI ELŐZMÉNY MODUL ===== */
-const Conversation = {
-  history: [],
-  add(role,text) {
-    this.history.push({role,text:String(text).slice(0,6000),at:Date.now()});
-    this.history = this.history.slice(-30);
-    try { localStorage.setItem(HISTORY_KEY,JSON.stringify(this.history)); } catch {}
-  },
-  clear() { this.history=[]; try{localStorage.removeItem(HISTORY_KEY);}catch{} }
+const MathSolver={
+ solve(raw){
+  let s=normalize(raw);
+  s=s.replace(/mennyi|szamold ki|szamitsd ki|kerlek|kerem|eredmenye|eredmenyet|az eredmeny|szazalek|szazaleka|szazalekot/g," ");
+  s=s.replace(/plusz|meg/g,"+").replace(/minusz/g,"-").replace(/szorozva|szorral|szer/g,"*").replace(/osztva/g,"/");
+  s=s.replace(/[?=]/g," ").replace(/,/g,".").replace(/[×·]/g,"*").replace(/[÷]/g,"/");
+  // "20% of 500" / "500 20 százaléka" simple Hungarian percentage forms
+  const pct=normalize(raw).match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:a|az)?\s*(?:nak|nek)?\s*(?:mi|mennyi|erteke)?\s*(\d+(?:[.,]\d+)?)/);
+  if(pct)return Number(pct[1].replace(",","."))*Number(pct[2].replace(",","."))/100;
+  const compact=s.replace(/\s+/g,"");if(!compact||/^\d{4}-\d{1,2}-\d{1,2}$/.test(compact)||!/[+\-*/]/.test(compact)||!/^[\d+\-*/().]+$/.test(compact))return null;
+  const tok=compact.match(/\d+(?:\.\d+)?|[()+\-*/]/g);if(!tok||tok.join("")!==compact)return null;let p=0;
+  function factor(){let x=tok[p++];if(x==="+")return factor();if(x==="-")return -factor();if(x==="("){let v=expr();if(tok[p++]!==")")throw 0;return v}if(x===undefined||! /^\d/.test(x))throw 0;return Number(x)}
+  function term(){let v=factor();while(tok[p]==="*"||tok[p]==="/"){let op=tok[p++],n=factor();if(op==="/"&&n===0)throw 0;v=op==="*"?v*n:v/n}return v}
+  function expr(){let v=term();while(tok[p]==="+"||tok[p]==="-"){let op=tok[p++],n=term();v=op==="+"?v+n:v-n}return v}
+  try{let v=expr();return p===tok.length&&Number.isFinite(v)?v:null}catch{return null}
+ }
 };
-
-/* ===== 3. SZÖVEGÉRTELMEZŐ ÉS ÉRZELMI JELZÉS MODUL ===== */
-const Understanding = {
-  detectEmotion(text) {
-    const t = normalize(text);
-    const groups = [
-      {name:"szomorúság vagy csalódottság",words:["szomoru","csalodott","rosszul vagyok","szomorkodom","elvesztettem","maganyos"]},
-      {name:"stressz vagy aggodalom",words:["felek","aggodom","stresszes","ideges vagyok","panikolok","izgulok"]},
-      {name:"öröm vagy lelkesedés",words:["boldog","orulok","szuper","kiraly","sikerult","lelkes"]},
-      {name:"düh vagy frusztráció",words:["merge","idegesit","elegem van","bosszant","utalom","frusztralt"]},
-      {name:"bizonytalanság",words:["nem tudom","bizonytalan","osszezavarodtam","tanacstalan"]}
-    ];
-    for (const group of groups) if (group.words.some(w=>t.includes(w))) return group.name;
-    return "nem egyértelmű érzelmi jelzés";
-  },
-  intent(text) {
-    const t = normalize(text);
-    if (/\b(szia|sziasztok|hello|jo napot|udv)\b/.test(t)) return "greeting";
-    if (/\b(keress|nezz utana|kutass|legfrissebb|aktualis)\b/.test(t)) return "search";
-    if (/(html|css|javascript|programoz|kod|weboldal|hiba)/.test(t)) return "coding";
-    if (/(tanuld meg|mentsd el|jegyezd meg|tudasbazisba)/.test(t)) return "learn";
-    if (/\b(koszi|koszon|koszonom)\b/.test(t)) return "thanks";
-    return "general";
-  }
+const facts=[
+ {keys:["magyarorszag fovarosa","mi magyarorszag fovarosa","hungary capital"],a:"Magyarország fővárosa Budapest."},
+ {keys:["franciaorszag fovarosa","mi franciaorszag fovarosa"],a:"Franciaország fővárosa Párizs."},
+ {keys:[" nemetorszag fovarosa","nemetorszag fovarosa","mi nemetorszag fovarosa"],a:"Németország fővárosa Berlin."},
+ {keys:["fold legnagyobb oceanja","legnagyobb ocean"],a:"A Föld legnagyobb óceánja a Csendes-óceán."},
+ {keys:["viz keplete","mi a viz keplete"],a:"A víz kémiai képlete H₂O: két hidrogén- és egy oxigénatom alkotja."},
+ {keys:["viz forraspontja","mikor forr a viz"],a:"Normál légköri nyomáson a tiszta víz 100 °C-on forr. A forráspont a légnyomástól is függ."},
+ {keys:["viz fagyaspontja","mikor fagy meg a viz"],a:"Normál légköri nyomáson a tiszta víz 0 °C körül fagy meg."},
+ {keys:["newton masodik torvenye","newton 2 torvenye"],a:"Newton második törvénye: az eredő erő egyenlő a tömeg és a gyorsulás szorzatával: F = m · a."},
+ {keys:["sebesseg keplete","fizikaban sebesseg"],a:"Az átlagsebesség képlete: v = s / t, vagyis megtett út osztva az eltelt idővel."},
+ {keys:["fotoszintezis"],a:"A fotoszintézis során a növények fényenergia segítségével szén-dioxidból és vízből cukrot állítanak elő, miközben oxigén szabadul fel."},
+ {keys:["naprendszer bolygok"],a:"A Naprendszer nyolc bolygója a Naptól kifelé: Merkúr, Vénusz, Föld, Mars, Jupiter, Szaturnusz, Uránusz és Neptunusz."},
+ {keys:["fold legnagyobb kontinense","legnagyobb kontinens"],a:"A legnagyobb kontinens Ázsia."},
+ {keys:["mi a gravitacio","gravitacio"],a:"A gravitáció a tömeggel rendelkező testek közötti vonzó kölcsönhatás. A Föld gravitációja a felszín felé gyorsítja a szabadon eső testeket."},
+ {keys:["atom"],a:"Az atom az anyag egyik alapvető építőegysége. Atommagból (protonokból és neutronokból) és elektronokból áll."},
+ {keys:["mi a demokrácia","demokracia"],a:"A demokrácia olyan államforma, amelyben a közhatalom forrása a nép; az állampolgárok választásokon keresztül is részt vehetnek a döntésekben."},
+ {keys:["mi a fonev","fonev"],a:"A főnév élőlények, tárgyak, dolgok, gondolati fogalmak nevét jelölő szófaj. Például: kutya, asztal, szeretet."},
+ {keys:["ige"],a:"Az ige cselekvést, történést vagy létezést fejez ki. Például: fut, esik, van."}
+];
+const language={
+ "hello":"Angolul a “hello” jelentése: „szia” vagy „helló”.",
+ "thank you":"Angolul a “thank you” jelentése: „köszönöm”.",
+ "good morning":"Angolul a “good morning” jelentése: „jó reggelt”.",
+ "szia angolul":"A „szia” angolul lehet “hello” vagy kötetlenül “hi”.",
+ "koszonom angolul":"A „köszönöm” angolul “thank you”.",
+ "hello magyarul":"A “hello” magyarul „szia” vagy „helló”.",
+ "дякую magyarul":"Az ukrán „дякую” magyarul azt jelenti: „köszönöm”.",
+ "привіт magyarul":"Az ukrán „привіт” magyarul: „szia”.",
+ "thank you magyarul":"A “thank you” magyarul „köszönöm”."
 };
-
-/* ===== 4. MATEMATIKAI MODUL ===== */
-const MathSolver = {
-  solve(text) {
-    let expr = normalize(text)
-      .replace(/\b(mennyi|szamold ki|szamitsd ki|kerlek|kerem|eredmenye|eredmenyet|az eredmeny)\b/g, " ")
-      .replace(/\bplusz\b/g, "+")
-      .replace(/\bmeg\b/g, "+")
-      .replace(/\bminusz\b/g, "-")
-      .replace(/\bszorozva\b|\bszor\b/g, "*")
-      .replace(/\bosztva\b/g, "/")
-      .replace(/[?=]/g, " ")
-      .replace(/,/g, ".")
-      .replace(/[×·]/g, "*")
-      .replace(/[÷]/g, "/")
-      .trim();
-
-    if (!expr || /^\d{4}-\d{1,2}-\d{1,2}$/.test(expr)) return null;
-    if (!/[+\-*/]/.test(expr)) return null;
-    if (!/^[\d+\-*/().\s]+$/.test(expr)) return null;
-
-    const compact = expr.replace(/\s+/g, "");
-    const tokens = compact.match(/\d+(?:\.\d+)?|[()+\-*/]/g);
-    if (!tokens || tokens.join("") !== compact) return null;
-
-    let pos = 0;
-    function factor() {
-      const token = tokens[pos++];
-      if (token === "+") return factor();
-      if (token === "-") return -factor();
-      if (token === "(") {
-        const value = expression();
-        if (tokens[pos++] !== ")") throw new Error("Hibás zárójelezés");
-        return value;
-      }
-      if (token === undefined || !/^\d/.test(token)) throw new Error("Hibás szám");
-      return Number(token);
-    }
-    function term() {
-      let value = factor();
-      while (tokens[pos] === "*" || tokens[pos] === "/") {
-        const operator = tokens[pos++];
-        const next = factor();
-        if (operator === "/" && next === 0) throw new Error("Nullával nem lehet osztani");
-        value = operator === "*" ? value * next : value / next;
-      }
-      return value;
-    }
-    function expression() {
-      let value = term();
-      while (tokens[pos] === "+" || tokens[pos] === "-") {
-        const operator = tokens[pos++];
-        const next = term();
-        value = operator === "+" ? value + next : value - next;
-      }
-      return value;
-    }
-    try {
-      const result = expression();
-      if (pos !== tokens.length || !Number.isFinite(result)) return null;
-      return result;
-    } catch { return null; }
-  }
+const Understanding={
+ intent(s){let t=normalize(s);if(/\b(szia|hello|hi|jo napot|udv)\b/.test(t))return"greeting";if(/\b(keress|nezz utana|kutass|legfrissebb|aktualis)\b/.test(t))return"search";if(/html|css|javascript|programoz|kod|weboldal|hiba/.test(t))return"coding";if(/koszi|koszon|koszonom/.test(t))return"thanks";return"general"}
 };
-
-/* ===== 5. INTERNETES KERESŐ MODUL ===== */
-const WebSearch = {
-  async search(query) {
-    const url = "https://hu.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
-      encodeURIComponent(query) + "&format=json&origin=*&srlimit=6";
-    const response = await fetch(url,{headers:{"Accept":"application/json"}});
-    if (!response.ok) throw new Error("A kereső jelenleg nem érhető el.");
-    const data = await response.json();
-    return (data.query?.search || []).map(x => ({
-      title:x.title,
-      snippet:x.snippet.replace(/<[^>]*>/g,""),
-      url:"https://hu.wikipedia.org/wiki/"+encodeURIComponent(x.title.replace(/ /g,"_"))
-    }));
-  }
+const WebSearch={
+ async search(q){const url="https://hu.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(q)+"&format=json&origin=*&srlimit=5";const r=await fetch(url);if(!r.ok)throw Error("A kereső nem érhető el.");const d=await r.json();return(d.query?.search||[]).map(x=>({title:x.title,snippet:x.snippet.replace(/<[^>]*>/g,""),url:"https://hu.wikipedia.org/wiki/"+encodeURIComponent(x.title.replace(/ /g,"_"))}))}
 };
-
-/* ===== 6. SAJÁT KÖVETKEZTETÉSI ÉS VÁLASZMODUL ===== */
-const Reasoning = {
-  answer(text) {
-    const t = normalize(text);
-
-    // A matematikát minden más általános szabály előtt ellenőrizzük.
-    const mathResult = MathSolver.solve(text);
-    if (mathResult !== null) {
-      return "Kiszámoltam! Az eredmény: " +
-        new Intl.NumberFormat("hu-HU",{maximumFractionDigits:8}).format(mathResult);
-    }
-
-    const intent = Understanding.intent(text);
-    const emotion = Understanding.detectEmotion(text);
-    const learned = Knowledge.find(text);
-
-    if (intent === "greeting") return "Szia! Én vagyok a DevMate AI. Miben segíthetek?";
-    if (intent === "thanks") return "Szívesen! Ha szeretnéd, folytathatjuk.";
-
-    if (learned.length) {
-      return "A saját tudásbázisomban ezt találtam:\n\n" +
-        learned.map(x => "• " + x.item.title + ": " + x.item.text).join("\n\n");
-    }
-
-    if (intent === "coding" && (t.includes("html") || t.includes("weboldal"))) {
-      return "A HTML a weboldal szerkezetét írja le, a CSS a megjelenését, a JavaScript pedig az interaktív működését. Írd le, pontosan milyen oldalt vagy funkciót szeretnél!";
-    }
-    if (intent === "coding" && t.includes("javascript")) {
-      return "A JavaScript a böngészőben futó programozási nyelv. Eseményeket kezelhet és dinamikusan módosíthatja a weboldalt. Küldd el a kódot és a hibaüzenetet, ha javítást szeretnél.";
-    }
-    if (emotion !== "nem egyértelmű érzelmi jelzés") {
-      return "A szavaid alapján úgy tűnik, " + emotion +
-        " lehet jelen. Lehet, hogy félreértem. Elmondod, mi történt, vagy miben segíthetek?";
-    }
-    return "Ezt a kérdést még nem tudom biztosan megválaszolni a saját beépített tudásomból. Megpróbálok utánanézni az interneten, hogy pontosabb választ adhassak.";
-  }
+const Reasoning={
+ answer(text){
+  const t=normalize(text),math=MathSolver.solve(text);if(math!==null)return "Kiszámoltam! Az eredmény: "+new Intl.NumberFormat("hu-HU",{maximumFractionDigits:8}).format(math);
+  const known=facts.find(f=>f.keys.some(k=>t.includes(normalize(k))));if(known)return known.a;
+  for(const [k,v] of Object.entries(language))if(t===normalize(k)||t.includes(normalize(k)))return v;
+  const learned=Knowledge.find(text);if(learned.length)return "A saját tudásbázisomban ezt találtam:\n"+learned.map(x=>"• "+x.item.title+": "+x.item.text).join("\n\n");
+  const intent=Understanding.intent(text);if(intent==="greeting")return"Szia! Miben segíthetek? Kérdezhetsz bármelyik tantárgyról.";
+  if(intent==="thanks")return"Szívesen! Folytassuk, ha szeretnéd.";
+  if(intent==="coding")return"Szívesen segítek programozásban. Írd le, mit szeretnél létrehozni, vagy másold be a hibás kódot.";
+  return null;
+ }
 };
-
-/* ===== 7. FELÜLET / ÜZENETKEZELŐ MODUL ===== */
-const UI = {
-  addMessage(text,role) {
-    const node=document.createElement("div"); node.className="msg "+role; node.textContent=text;
-    document.getElementById("chat").append(node);
-    document.getElementById("chat").scrollTop=document.getElementById("chat").scrollHeight;
-  },
-  status(text) { document.getElementById("status").textContent="● "+text; },
-  async showSearch(query, target) {
-    target.replaceChildren();
-    const loading=document.createElement("p"); loading.className="small"; loading.textContent="Keresés folyamatban…"; target.append(loading);
-    try {
-      const results=await WebSearch.search(query); target.replaceChildren();
-      if (!results.length) { target.textContent="Nem találtam eredményt."; return; }
-      results.forEach(result=>{
-        const card=document.createElement("article"); card.className="result";
-        const title=document.createElement("strong"); title.textContent=result.title;
-        const p=document.createElement("p"); p.className="small"; p.textContent=result.snippet;
-        const link=document.createElement("a"); link.href=result.url; link.target="_blank"; link.rel="noopener noreferrer"; link.textContent="Forrás megnyitása"; link.className="source";
-        const save=document.createElement("button"); save.textContent="Jóváhagyom és elmentem";
-        save.onclick=()=>{ const ok=Knowledge.add({title:result.title,text:result.snippet,source:result.url}); save.textContent=ok?"Elmentve ✓":"Már mentve van"; save.disabled=true; };
-        card.append(title,p,link,save); target.append(card);
-      });
-    } catch(error) {
-      target.replaceChildren(); const p=document.createElement("p"); p.className="small"; p.textContent="A keresés sikertelen: "+error.message+" Ellenőrizd az internetkapcsolatot."; target.append(p);
-    }
-  },
-  async send() {
-    const input=document.getElementById("message");
-    const text=input.value.trim();
-    if (!text) return;
-    input.value="";
-    this.addMessage(text,"user");
-    Conversation.add("user",text);
-
-    const emotion=Understanding.detectEmotion(text);
-    const intent=Understanding.intent(text);
-    this.status("Üzenet értelmezése…");
-
-    const answer=Reasoning.answer(text);
-    this.addMessage(answer,"bot");
-    Conversation.add("assistant",answer);
-
-    // Számolási kérdésnél nem indítunk fölösleges internetes keresést.
-    const isMath = MathSolver.solve(text) !== null;
-    const needsSearch = !isMath && (
-      intent === "search" ||
-      (intent === "general" && !Knowledge.find(text).length &&
-       answer.startsWith("Ezt a kérdést még nem tudom"))
-    );
-
-    if (needsSearch) {
-      this.status("Internetes keresés…");
-      document.getElementById("searchQuery").value=text;
-      await this.showSearch(text,document.getElementById("results"));
-      this.addMessage("Elkészültek a keresési találatok. Nézd át a forrásokat; csak a „Jóváhagyom és elmentem” gombbal kerül információ a tudásbázisba.","bot");
-    }
-    this.status("Készen áll · érzelmi jelzés: "+emotion);
-  }
+const UI={
+ addMessage(text,role){const n=document.createElement("div");n.className="msg "+role;n.textContent=text;const c=document.getElementById("chat");c.append(n);c.scrollTop=c.scrollHeight},
+ status(s){document.getElementById("status").textContent="● "+s},
+ async showSearch(q,target){target.replaceChildren();const l=document.createElement("p");l.className="small";l.textContent="Keresés folyamatban…";target.append(l);try{const rs=await WebSearch.search(q);target.replaceChildren();if(!rs.length){target.textContent="Nem találtam megfelelő találatot.";return rs}rs.forEach(x=>{const d=document.createElement("article");d.className="result";const b=document.createElement("strong");b.textContent=x.title;const p=document.createElement("p");p.className="small";p.textContent=x.snippet;const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Forrás megnyitása";const save=document.createElement("button");save.textContent="Jóváhagyom és elmentem";save.style.marginLeft="8px";save.onclick=()=>{save.textContent=Knowledge.add({title:x.title,text:x.snippet,source:x.url})?"Elmentve ✓":"Már mentve van";save.disabled=true};d.append(b,p,a,save);target.append(d)});return rs}catch(e){target.textContent="A keresés sikertelen: "+e.message;return[]}},
+ async send(){const inp=document.getElementById("message"),text=inp.value.trim();if(!text)return;inp.value="";this.addMessage(text,"user");this.status("Kérdés értelmezése…");let ans=Reasoning.answer(text);if(ans){this.addMessage(ans,"bot");this.status("Válasz saját tudásból");return}
+  this.addMessage("Ezt a saját tudásomból még nem tudom biztosan. Megpróbálok utánanézni az interneten…","bot");document.getElementById("searchQuery").value=text;this.status("Internetes keresés…");const rs=await this.showSearch(text,document.getElementById("results"));
+  if(rs.length){const summary=rs.slice(0,3).map(x=>x.title+": "+x.snippet).join("\n\n");this.addMessage("Ezeket a találatokat találtam. Rövid összefoglaló a keresési kivonatok alapján:\n\n"+summary+"\n\nEllenőrizd a forrásokat is, mert a kivonatok nem mindig teljesek.","bot")}else this.addMessage("Nem találtam használható találatot. Próbáld másképp megfogalmazni a kérdést.","bot");
+  this.status("Készen áll")
+ }
 };
-
-/* ===== 8. ESEMÉNYEK ===== */
 document.getElementById("send").addEventListener("click",()=>UI.send());
-document.getElementById("message").addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();UI.send();}
-});
-document.getElementById("resetChat").addEventListener("click",()=>{
-  document.getElementById("chat").replaceChildren();
-  Conversation.clear();
-  UI.addMessage("Új beszélgetés indult. Miben segíthetek?","bot");
-});
-document.getElementById("searchBtn").addEventListener("click",()=>{
-  const q=document.getElementById("searchQuery").value.trim();
-  if(q) UI.showSearch(q,document.getElementById("results"));
-});
-document.getElementById("exportKnowledge").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify(Knowledge.items,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download="devmate-tudasbazis.json";a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
+document.getElementById("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();UI.send()}});
+document.getElementById("resetChat").addEventListener("click",()=>{document.getElementById("chat").replaceChildren();UI.addMessage("Új beszélgetés indult. Miben segíthetek?","bot")});
+document.getElementById("searchBtn").addEventListener("click",()=>{const q=document.getElementById("searchQuery").value.trim();if(q)UI.showSearch(q,document.getElementById("results"))});
+document.getElementById("exportKnowledge").addEventListener("click",()=>{const b=new Blob([JSON.stringify(Knowledge.items,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="devmate-tudasbazis.json";a.click();URL.revokeObjectURL(u)});
 document.getElementById("importKnowledge").addEventListener("click",()=>document.getElementById("importFile").click());
-document.getElementById("importFile").addEventListener("change",async e=>{
-  const file=e.target.files?.[0];
-  if(!file)return;
-  try {
-    const data=JSON.parse(await file.text());
-    if(!Array.isArray(data))throw new Error();
-    data.slice(0,300).forEach(item=>Knowledge.add(item));
-    alert("A tudásbázis importálása befejeződött.");
-  } catch {
-    alert("Nem sikerült beolvasni ezt a JSON-fájlt.");
-  }
-  e.target.value="";
-});
-
-Knowledge.load();
-UI.status("Saját logika aktív · matematikai modul bekapcsolva · nincs helyi modell");
+document.getElementById("importFile").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;d.slice(0,300).forEach(x=>Knowledge.add(x));alert("Importálás kész.")}catch{alert("Nem sikerült beolvasni a fájlt.")}e.target.value=""});
+Knowledge.load();UI.status("Saját tudás · matematika · tantárgyi alapok · internetes keresés aktív");
 </script>
-</body>
-</html>
+</body></html>
