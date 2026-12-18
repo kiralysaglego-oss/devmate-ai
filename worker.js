@@ -4,8 +4,6 @@ import { pipeline, env } from
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
-
-// A memóriahasználat mérséklése
 env.backends.onnx.wasm.numThreads = 1;
 
 let generator = null;
@@ -23,7 +21,6 @@ function getError(error) {
 self.onmessage = async (event) => {
   const { type, prompt, max_new_tokens } = event.data || {};
 
-  // MODELL BETÖLTÉSE
   if (type === "load") {
     if (generator) {
       send("ready");
@@ -33,8 +30,9 @@ self.onmessage = async (event) => {
     if (loading) return;
 
     loading = true;
+
     send("status", {
-      message: "A modell előkészítése..."
+      message: "A modell letöltésének előkészítése..."
     });
 
     try {
@@ -46,22 +44,43 @@ self.onmessage = async (event) => {
           device: "wasm",
 
           progress_callback: (info) => {
-            send("progress", {
-              status: info.status,
-              file: info.file || "",
-              progress: info.progress ?? null,
-              loaded: info.loaded ?? null,
-              total: info.total ?? null
-            });
+            if (info.status === "progress") {
+              send("progress", {
+                status: "progress",
+                progress: info.progress ?? 0,
+                file: info.file || ""
+              });
+            }
+
+            if (
+              info.status === "initiate" ||
+              info.status === "download"
+            ) {
+              send("status", {
+                message: "Modellfájlok letöltése..."
+              });
+            }
+
+            if (info.status === "done") {
+              send("status", {
+                message: "Fájl letöltve, előkészítés..."
+              });
+            }
           }
         }
       );
 
+      send("status", {
+        message: "A modell inicializálása..."
+      });
+
       generator = model;
+
       send("ready");
 
     } catch (error) {
       generator = null;
+
       send("error", {
         message: "Modellbetöltési hiba: " + getError(error)
       });
@@ -73,7 +92,6 @@ self.onmessage = async (event) => {
     return;
   }
 
-  // VÁLASZ GENERÁLÁSA
   if (type === "generate") {
     if (!generator) {
       send("error", {
@@ -84,7 +102,10 @@ self.onmessage = async (event) => {
 
     if (generating) return;
 
-    if (typeof prompt !== "string" || !prompt.trim()) {
+    if (
+      typeof prompt !== "string" ||
+      !prompt.trim()
+    ) {
       send("error", {
         message: "Üres vagy hibás üzenet."
       });
@@ -103,7 +124,8 @@ self.onmessage = async (event) => {
           Math.max(Number(max_new_tokens) || 120, 1),
           160
         ),
-        do_sample: false
+        do_sample: false,
+        return_full_text: false
       });
 
       const answer = result?.[0]?.generated_text;
@@ -113,7 +135,7 @@ self.onmessage = async (event) => {
       }
 
       send("answer", {
-        text: answer.slice(prompt.length).trim()
+        text: answer.trim()
       });
 
     } catch (error) {
@@ -126,4 +148,3 @@ self.onmessage = async (event) => {
     }
   }
 };
-
