@@ -65,13 +65,30 @@ button {
   font-size: 14px;
 }
 
+.progress-container {
+  width: 100%;
+  height: 9px;
+  background: #303849;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  display: none;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: #3478ed;
+  transition: width 0.2s;
+}
+
 #load, #send, .search-button, #analyze {
   background: #3478ed;
 }
 
 #load {
   width: 100%;
-  margin: 0 0 15px;
+  margin-bottom: 15px;
 }
 
 #chat {
@@ -194,6 +211,10 @@ footer {
   Az AI-modell még nincs betöltve.
 </div>
 
+<div class="progress-container" id="progressContainer">
+  <div id="progressBar"></div>
+</div>
+
 <button id="load">AI-modell betöltése</button>
 
 <div id="chat">
@@ -219,22 +240,12 @@ footer {
     placeholder="Például: Magyarország fővárosa">
 
   <div class="search-buttons">
-    <button class="search-button" id="google">
-      Google
-    </button>
-
-    <button class="search-button" id="bing">
-      Bing
-    </button>
-
-    <button class="search-button" id="duck">
-      DuckDuckGo
-    </button>
+    <button class="search-button" id="google">Google</button>
+    <button class="search-button" id="bing">Bing</button>
+    <button class="search-button" id="duck">DuckDuckGo</button>
   </div>
 
-  <p>
-    Másold ide a keresés során talált szöveget:
-  </p>
+  <p>Másold ide a keresés során talált szöveget:</p>
 
   <textarea id="searchResults"
     placeholder="Ide illeszd be a keresési találatokat..."></textarea>
@@ -274,6 +285,12 @@ const googleButton = document.getElementById("google");
 const bingButton = document.getElementById("bing");
 const duckButton = document.getElementById("duck");
 const analyzeButton = document.getElementById("analyze");
+
+const progressContainer =
+  document.getElementById("progressContainer");
+
+const progressBar =
+  document.getElementById("progressBar");
 
 let generator = null;
 let loading = false;
@@ -325,8 +342,11 @@ async function loadAI() {
   loading = true;
   loadButton.disabled = true;
 
+  progressContainer.style.display = "block";
+  progressBar.style.width = "0%";
+
   statusText.textContent =
-    "Az AI-modell letöltése folyamatban van...";
+    "Az AI-modell előkészítése...";
 
   try {
     generator = await pipeline(
@@ -334,14 +354,59 @@ async function loadAI() {
       "onnx-community/Qwen2.5-0.5B-Instruct",
       {
         dtype: "q4",
-        device: "wasm"
+        device: "wasm",
+
+        progress_callback: (info) => {
+
+          if (info.status === "init") {
+            statusText.textContent =
+              "A modell előkészítése...";
+          }
+
+          if (info.status === "download") {
+            statusText.textContent =
+              "Modellfájl letöltése...";
+          }
+
+          if (
+            info.status === "progress" &&
+            typeof info.progress === "number"
+          ) {
+            const percent = Math.max(
+              0,
+              Math.min(100, info.progress)
+            );
+
+            progressBar.style.width =
+              percent + "%";
+
+            statusText.textContent =
+              "Letöltés: " +
+              Math.round(percent) + "%";
+          }
+
+          if (info.status === "done") {
+            statusText.textContent =
+              "Fájl letöltve, előkészítés...";
+          }
+
+          if (info.status === "ready") {
+            statusText.textContent =
+              "Modell előkészítése befejeződött.";
+          }
+        }
       }
     );
 
-    statusText.textContent =
-      "Az AI-modell sikeresen betöltődött!";
+    progressBar.style.width = "100%";
 
-    addMessage("ai", "A DevMate AI készen áll!");
+    statusText.textContent =
+      "A DevMate AI sikeresen betöltődött!";
+
+    addMessage(
+      "ai",
+      "A DevMate AI készen áll! Kérdezz bátran."
+    );
 
   } catch (error) {
     generator = null;
@@ -349,9 +414,12 @@ async function loadAI() {
     statusText.textContent =
       "Nem sikerült betölteni az AI-modellt.";
 
+    progressBar.style.width = "0%";
+
     addMessage(
       "ai",
-      "Hiba: " + (error.message || String(error))
+      "Betöltési hiba: " +
+      (error.message || String(error))
     );
 
   } finally {
@@ -408,6 +476,7 @@ duckButton.addEventListener("click", () => {
 // AI VÁLASZ GENERÁLÁSA
 
 async function generateAnswer(userText, context = "") {
+
   if (!generator) {
     addMessage(
       "ai",
@@ -423,8 +492,8 @@ async function generateAnswer(userText, context = "") {
   analyzeButton.disabled = true;
 
   const systemPrompt = currentMode === "developer"
-    ? "Te a DevMate AI fejlesztői asszisztense vagy. Segíts programozásban, kódírásban és hibakeresésben. Magyarul válaszolj, világosan és pontosan."
-    : "Te a DevMate AI általános asszisztense vagy. Segíts a felhasználónak a kérdéseiben. Magyarul válaszolj, érthetően és hasznosan. Matematikai és tudományos kérdéseknél törekedj a pontos megoldásra.";
+    ? "Te a DevMate AI fejlesztői asszisztense vagy. Segíts programozásban, kódírásban és hibakeresésben. Magyarul válaszolj, világosan és pontosan. Ha kódot írsz, törekedj a helyes és működő megoldásra."
+    : "Te a DevMate AI általános asszisztense vagy. Segíts a felhasználónak a kérdéseiben. Magyarul válaszolj, érthetően és hasznosan. Matematikai és tudományos kérdéseknél törekedj a pontos megoldásra. Ha nem tudsz valamit, ne találj ki választ.";
 
   let fullUserText = userText;
 
@@ -432,7 +501,7 @@ async function generateAnswer(userText, context = "") {
     fullUserText +=
       "\n\nKeresésből származó információk:\n" +
       context +
-      "\n\nA feladatod: elemezd a kapott információkat, " +
+      "\n\nElemezd a kapott információkat, " +
       "hasonlítsd össze őket, és készíts pontos választ. " +
       "Ha ellentmondásokat találsz, jelezd. " +
       "Ne találj ki nem szereplő forrásokat vagy adatokat.";
@@ -443,7 +512,7 @@ async function generateAnswer(userText, context = "") {
     content: fullUserText
   });
 
-  const recentMessages = conversation.slice(-8);
+  const recentMessages = conversation.slice(-6);
 
   const prompt =
     "<|im_start|>system\n" +
@@ -456,23 +525,24 @@ async function generateAnswer(userText, context = "") {
     ).join("\n") +
     "\n<|im_start|>assistant\n";
 
-  statusText.textContent = "A DevMate AI gondolkodik...";
+  statusText.textContent =
+    "A DevMate AI gondolkodik...";
 
   try {
     const result = await generator(prompt, {
-      max_new_tokens: 220,
-      do_sample: true,
-      temperature: 0.5,
-      top_p: 0.9
+      max_new_tokens: 160,
+      do_sample: false
     });
 
-    let answer = result[0].generated_text || "";
+    let answer =
+      result[0].generated_text || "";
 
     answer = answer.slice(prompt.length);
     answer = answer.split("<|im_end|>")[0].trim();
 
     if (!answer) {
-      answer = "Most nem sikerült választ létrehoznom. Próbáld újra!";
+      answer =
+        "Most nem sikerült választ létrehoznom. Próbáld újra!";
     }
 
     addMessage("ai", answer);
@@ -486,6 +556,7 @@ async function generateAnswer(userText, context = "") {
       "A DevMate AI működik.";
 
   } catch (error) {
+
     statusText.textContent =
       "Hiba történt a válasz létrehozásakor.";
 
