@@ -3,292 +3,185 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevMate AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#10131c;color:white}
-.container{max-width:850px;margin:auto;padding:16px}
-header{text-align:center;padding:15px 0}
-h1{color:#70a5ff;margin-bottom:8px}
-.subtitle{color:#aab3c5}
-.modes{display:flex;gap:10px;margin:20px 0}
-button{border:0;border-radius:10px;padding:12px 16px;cursor:pointer;font-weight:bold;color:white;background:#3478ed}
-.mode{flex:1;background:#252c3b}
-.mode.active{background:#3478ed}
+body{
+ margin:0;background:#0b1020;color:#f5f7ff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;flex-direction:column
+}
+header{
+ padding:17px 20px;background:#121a2d;
+ border-bottom:1px solid #293550;
+ display:flex;align-items:center;gap:12px
+}
+.logo{
+ width:42px;height:42px;border-radius:13px;
+ background:linear-gradient(135deg,#6575ff,#9a58e9);
+ display:grid;place-items:center;font-size:23px;font-weight:bold
+}
+h1{font-size:19px;margin:0}
+.sub{font-size:12px;color:#9daac5;margin-top:4px}
+#status{margin-left:auto;font-size:12px;color:#69dda0}
+main{
+ width:100%;max-width:850px;margin:auto;
+ padding:20px 14px;flex:1;display:flex;
+ flex-direction:column;gap:15px
+}
+.welcome{
+ text-align:center;margin:auto;padding:25px 10px
+}
+.welcome h2{font-size:27px}
+.welcome p{color:#aab5ca}
+.message{
+ max-width:90%;padding:14px 16px;
+ border-radius:17px;line-height:1.55;
+ white-space:pre-wrap;overflow-wrap:anywhere
+}
+.user{align-self:flex-end;background:#5968f5}
+.ai{align-self:flex-start;background:#19243a;border:1px solid #30405f}
+.error{align-self:center;color:#ff9999;font-size:13px}
+#typing{
+ display:none;text-align:center;color:#aab5ca;
+ font-size:13px;padding:8px
+}
+footer{
+ width:100%;max-width:850px;margin:auto;
+ padding:12px 14px 22px;display:flex;gap:10px
+}
+textarea{
+ flex:1;resize:none;min-height:50px;max-height:130px;
+ border-radius:15px;border:1px solid #34415d;
+ background:#172137;color:white;padding:14px;
+ font:inherit;outline:none
+}
+button{
+ width:54px;border:0;border-radius:15px;
+ background:#5968f5;color:white;font-size:22px
+}
 button:disabled{opacity:.5}
-#status{background:#202838;color:#c4d6ff;padding:12px;border-radius:10px;margin-bottom:15px;font-size:14px}
-.progress-container{height:13px;background:#303849;border-radius:10px;overflow:hidden;display:none}
-#progressBar{height:100%;width:0%;background:#3478ed;transition:width .2s}
-#progressText{text-align:center;color:#70a5ff;font-weight:bold;margin:8px 0 15px;display:none}
-#load{width:100%;margin-bottom:15px}
-#chat{height:42vh;min-height:280px;overflow-y:auto;background:#191f2c;border-radius:12px;padding:15px}
-.message{padding:12px;margin:10px 0;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-.user{background:#254c83;margin-left:12%}
-.ai{background:#303849;margin-right:12%}
-.input-area{display:flex;gap:8px;margin-top:15px}
-input,textarea{width:100%;min-width:0;padding:13px;border:1px solid #414b60;border-radius:10px;background:#202838;color:white;font-size:15px;font-family:Arial,sans-serif}
-.input-area input{flex:1}
-.search-panel{background:#191f2c;padding:15px;margin-top:18px;border-radius:12px}
-.search-panel h3{color:#70a5ff;margin-top:0}
-.search-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.search-button{flex:1;min-width:90px}
-#analyze{width:100%;margin-top:10px}
-#searchResults{min-height:110px;resize:vertical;margin-top:10px}
-footer{color:#8490a5;text-align:center;font-size:12px;margin-top:20px}
-@media(max-width:500px){.container{padding:12px}.input-area{gap:5px}.input-area button{padding:12px}}
 </style>
 </head>
 <body>
-<div class="container">
+
 <header>
-<h1>DevMate AI</h1>
-<div class="subtitle">A saját AI-asszisztensed</div>
+ <div class="logo">D</div>
+ <div>
+  <h1>DevMate AI</h1>
+  <div class="sub">A te intelligens digitális segítőd</div>
+ </div>
+ <span id="status">● Online</span>
 </header>
 
-<div class="modes">
-<button class="mode active" id="general">Általános AI</button>
-<button class="mode" id="developer">Fejlesztői AI</button>
-</div>
+<main id="chat">
+ <div class="welcome" id="welcome">
+  <h2>Miben segíthetek?</h2>
+  <p>Kérdezz bármit magyarul vagy más nyelven!</p>
+ </div>
+</main>
 
-<div id="status">Az AI-modell még nincs betöltve.</div>
-<div class="progress-container" id="progressContainer">
-<div id="progressBar"></div>
-</div>
-<div id="progressText">Letöltés: 0%</div>
-<button id="load">AI-modell betöltése</button>
+<div id="typing">A DevMate válaszol...</div>
 
-<div id="chat">
-<div class="message ai">Szia! Én vagyok a DevMate AI. Töltsd be a modellt, és kezdhetünk!</div>
-</div>
-
-<div class="input-area">
-<input id="message" placeholder="Írd ide az üzenetedet...">
-<button id="send">Küldés</button>
-</div>
-
-<div class="search-panel">
-<h3>🌐 Internetes keresés</h3>
-<p>Írd be, mit szeretnél megkeresni:</p>
-<input id="searchQuery" placeholder="Például: Magyarország fővárosa">
-<div class="search-buttons">
-<button class="search-button" id="google">Google</button>
-<button class="search-button" id="bing">Bing</button>
-<button class="search-button" id="duck">DuckDuckGo</button>
-</div>
-<p>Másold ide a keresés során talált szöveget:</p>
-<textarea id="searchResults" placeholder="Ide illeszd be a keresési találatokat..."></textarea>
-<button id="analyze">Keresési találatok elemzése</button>
-</div>
-<footer>DevMate AI – ingyenes, böngészőben futó változat</footer>
-</div>
+<footer>
+ <textarea id="input" placeholder="Írj a DevMate-nak..." rows="1"></textarea>
+ <button id="send" aria-label="Küldés">➤</button>
+</footer>
 
 <script>
-const $ = id => document.getElementById(id);
+const API_URL="https://noisy-dawn-a2b0.jarokrisztofer.workers.dev/api/chat";
 
-const statusText=$("status");
-const chat=$("chat");
-const input=$("message");
-const loadButton=$("load");
-const sendButton=$("send");
-const analyzeButton=$("analyze");
-const progressContainer=$("progressContainer");
-const progressBar=$("progressBar");
-const progressText=$("progressText");
+const chat=document.getElementById("chat");
+const input=document.getElementById("input");
+const send=document.getElementById("send");
+const typing=document.getElementById("typing");
+const status=document.getElementById("status");
+const welcome=document.getElementById("welcome");
 
-let worker=null;
-let ready=false;
-let loading=false;
-let sending=false;
-let currentMode="general";
-let conversation=[];
+let history=[];
+let busy=false;
 
-function addMessage(type,text){
-const div=document.createElement("div");
-div.className="message "+type;
-div.textContent=text;
-chat.appendChild(div);
-chat.scrollTop=chat.scrollHeight;
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ window.scrollTo(0,document.body.scrollHeight);
 }
 
-function setProgress(percent,label="Letöltés"){
-const value=Math.max(0,Math.min(100,percent));
-progressBar.style.width=value+"%";
-progressText.textContent=label+": "+Math.round(value)+"%";
+async function askAI(message){
+ const response=await fetch(API_URL,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+   message:message,
+   history:history
+  })
+ });
+
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(data.error||data.message||"Szerverhiba: "+response.status);
+ }
+
+ let answer=data.answer||data.response||data.text;
+
+ if(!answer&&data.choices?.[0]?.message?.content){
+  answer=data.choices[0].message.content;
+ }
+
+ if(typeof answer!=="string"||!answer.trim()){
+  throw new Error("A szerver nem küldött értelmezhető AI-választ.");
+ }
+
+ return answer.trim();
 }
 
-function setBusy(value){
-sending=value;
-sendButton.disabled=value;
-analyzeButton.disabled=value;
+async function sendMessage(){
+ const message=input.value.trim();
+ if(!message||busy)return;
+
+ welcome.style.display="none";
+ addMessage(message,"user");
+ input.value="";
+ busy=true;
+ send.disabled=true;
+ typing.style.display="block";
+ status.textContent="● Gondolkodik...";
+
+ try{
+  const answer=await askAI(message);
+  addMessage(answer,"ai");
+
+  history.push(
+   {role:"user",content:message},
+   {role:"assistant",content:answer}
+  );
+
+  if(history.length>20)history=history.slice(-20);
+
+  status.textContent="● Online";
+ }catch(error){
+  addMessage("Hiba: "+error.message,"error");
+  status.textContent="● Kapcsolati hiba";
+ }finally{
+  busy=false;
+  send.disabled=false;
+  typing.style.display="none";
+  input.focus();
+ }
 }
 
-function setMode(mode){
-currentMode=mode;
-conversation=[];
-$("general").classList.toggle("active",mode==="general");
-$("developer").classList.toggle("active",mode==="developer");
-addMessage("ai",mode==="general"?"Általános AI mód kiválasztva.":"Fejlesztői AI mód kiválasztva.");
-}
+send.addEventListener("click",sendMessage);
 
-$("general").onclick=()=>setMode("general");
-$("developer").onclick=()=>setMode("developer");
-
-function createWorker(){
-if(worker)return true;
-
-try{
-worker=new Worker("./worker.js",{type:"module"});
-
-worker.onmessage=event=>{
-const data=event.data||{};
-
-if(data.type==="progress"){
-if(data.status==="progress" && typeof data.progress==="number"){
-setProgress(data.progress);
-}
-if(data.status==="download"){
-statusText.textContent="Modellfájl letöltése...";
-}
-if(data.status==="done"){
-statusText.textContent="Fájl letöltve, előkészítés...";
-}
-if(data.status==="init"){
-statusText.textContent="Modell előkészítése...";
-}
-}
-
-if(data.type==="status"){
-statusText.textContent=data.message;
-}
-
-if(data.type==="ready"){
-ready=true;
-loading=false;
-loadButton.disabled=false;
-setProgress(100,"Betöltés");
-progressText.textContent="A modell betöltődött.";
-statusText.textContent="A DevMate AI készen áll!";
-addMessage("ai","A DevMate AI készen áll! Kérdezz bátran.");
-}
-
-if(data.type==="answer"){
-addMessage("ai",data.text||"Nem érkezett válasz.");
-setBusy(false);
-statusText.textContent="A DevMate AI működik.";
-}
-
-if(data.type==="error"){
-loading=false;
-setBusy(false);
-loadButton.disabled=false;
-statusText.textContent=data.message;
-addMessage("ai",data.message);
-}
-};
-
-worker.onerror=event=>{
-loading=false;
-setBusy(false);
-loadButton.disabled=false;
-statusText.textContent="Háttérmotor-hiba: "+event.message;
-};
-
-return true;
-}catch(error){
-statusText.textContent="Nem sikerült elindítani a háttérmotort: "+error.message;
-return false;
-}
-}
-
-function loadAI(){
-if(ready||loading)return;
-if(!createWorker())return;
-
-loading=true;
-loadButton.disabled=true;
-progressContainer.style.display="block";
-progressText.style.display="block";
-setProgress(0);
-statusText.textContent="Az AI-modell betöltése elindult...";
-worker.postMessage({type:"load"});
-}
-
-loadButton.onclick=loadAI;
-
-function generateAnswer(userText,context=""){
-if(!ready){
-addMessage("ai","Először töltsd be az AI-modellt!");
-return;
-}
-if(sending)return;
-
-const systemPrompt=currentMode==="developer"
-?"Te a DevMate AI fejlesztői asszisztense vagy. Segíts programozásban, kódírásban és hibakeresésben. Magyarul válaszolj pontosan."
-:"Te a DevMate AI általános asszisztense vagy. Segíts a felhasználónak érthetően és pontosan. Magyarul válaszolj. Ha nem tudsz valamit, ne találj ki választ.";
-
-let fullText=userText;
-if(context){
-fullText+="\n\nKeresési információk:\n"+context+
-"\nElemezd az információkat, jelezd az ellentmondásokat, és ne találj ki adatokat.";
-}
-
-conversation.push({role:"user",content:fullText});
-const recent=conversation.slice(-6);
-
-const prompt=
-"<|im_start|>system\n"+systemPrompt+"<|im_end|>\n"+
-recent.map(item=>"<|im_start|>"+item.role+"\n"+item.content+"<|im_end|>").join("\n")+
-"\n<|im_start|>assistant\n";
-
-setBusy(true);
-statusText.textContent="A DevMate AI gondolkodik...";
-worker.postMessage({type:"generate",prompt,max_new_tokens:160});
-}
-
-function sendMessage(){
-const value=input.value.trim();
-if(!value||sending)return;
-addMessage("user",value);
-input.value="";
-generateAnswer(value);
-}
-
-sendButton.onclick=sendMessage;
 input.addEventListener("keydown",event=>{
-if(event.key==="Enter")sendMessage();
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
 });
-
-function openSearch(engine){
-const query=$("searchQuery").value.trim();
-if(!query){
-addMessage("ai","Először írd be, mit szeretnél megkeresni!");
-return;
-}
-const encoded=encodeURIComponent(query);
-const urls={
-google:"https://www.google.com/search?q="+encoded,
-bing:"https://www.bing.com/search?q="+encoded,
-duck:"https://duckduckgo.com/?q="+encoded
-};
-window.open(urls[engine],"_blank","noopener,noreferrer");
-statusText.textContent="A keresés megnyitva. Másold be a találatokat az elemzéshez.";
-}
-
-$("google").onclick=()=>openSearch("google");
-$("bing").onclick=()=>openSearch("bing");
-$("duck").onclick=()=>openSearch("duck");
-
-analyzeButton.onclick=()=>{
-const query=$("searchQuery").value.trim();
-const results=$("searchResults").value.trim();
-if(!query||!results){
-addMessage("ai","Add meg a keresési kérdést és a találatokat is!");
-return;
-}
-addMessage("user","Keresés elemzése: "+query);
-generateAnswer("Válaszolj erre a kérdésre: "+query,results);
-};
 </script>
 </body>
 </html>
