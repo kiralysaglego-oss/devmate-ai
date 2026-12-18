@@ -1,197 +1,572 @@
+
 <!DOCTYPE html>
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10182b">
-<title>DevMate AI 3.2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevMate AI</title>
+
 <style>
-:root{color-scheme:dark;--bg:#0b1120;--panel:#141f35;--line:#293a59;--blue:#438cff;--muted:#a8b7d2;--text:#edf3ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Arial,sans-serif}
-header{padding:22px 16px;text-align:center;background:#111d34;border-bottom:1px solid var(--line)}
-header h1{margin:0;color:#83b7ff;font-size:27px}header p{margin:5px 0 0;color:var(--muted)}
-main{max-width:920px;margin:auto;padding:16px;display:grid;gap:14px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
-h2{font-size:17px;margin:0 0 12px;color:#a8ceff}
-#status{font-size:13px;color:#9edbb2}#chat{height:min(48vh,470px);min-height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
-.msg{max-width:94%;padding:11px 13px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.user{align-self:flex-end;background:#2459a4}.msg.bot{align-self:flex-start;background:#202e49}
-textarea,input{width:100%;border:1px solid #3a4d6e;background:#0d1729;color:var(--text);border-radius:10px;padding:12px;font:inherit}
-textarea{resize:vertical;min-height:75px}
-button{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}.secondary{background:#33445f}.danger{background:#87434a}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-.small{font-size:12px;color:var(--muted)}.result,.memory{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:9px}
-a{color:#8fc2ff;overflow-wrap:anywhere}.source{font-size:12px}
-.tag{display:inline-block;background:#203b60;color:#b9d8ff;padding:3px 8px;border-radius:99px;font-size:11px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 16px 25px}
-@media(min-width:760px){main{grid-template-columns:1.2fr .8fr}main>.wide{grid-column:1/-1}}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #10131c;
+  color: white;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+h1 {
+  color: #70a5ff;
+  margin-bottom: 8px;
+}
+
+.subtitle { color: #aab3c5; }
+
+.modes {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+}
+
+.mode {
+  flex: 1;
+  background: #252c3b;
+}
+
+.mode.active { background: #3478ed; }
+
+#status {
+  background: #202838;
+  color: #c4d6ff;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+#load, #send, .search-button, #analyze {
+  background: #3478ed;
+}
+
+#load {
+  width: 100%;
+  margin: 0 0 15px;
+}
+
+#chat {
+  height: 42vh;
+  min-height: 280px;
+  overflow-y: auto;
+  background: #191f2c;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.message {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.user {
+  background: #254c83;
+  margin-left: 12%;
+}
+
+.ai {
+  background: #303849;
+  margin-right: 12%;
+}
+
+.input-area {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+input, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #414b60;
+  border-radius: 10px;
+  background: #202838;
+  color: white;
+  font-size: 15px;
+  font-family: Arial, sans-serif;
+}
+
+.input-area input { flex: 1; }
+
+.search-panel {
+  background: #191f2c;
+  padding: 15px;
+  margin-top: 18px;
+  border-radius: 12px;
+}
+
+.search-panel h3 {
+  color: #70a5ff;
+  margin-top: 0;
+}
+
+.search-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.search-button {
+  flex: 1;
+  min-width: 90px;
+}
+
+#analyze {
+  width: 100%;
+  margin-top: 10px;
+}
+
+#searchResults {
+  min-height: 110px;
+  resize: vertical;
+  margin-top: 10px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+footer {
+  color: #8490a5;
+  text-align: center;
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 500px) {
+  .container { padding: 12px; }
+  .input-area { gap: 5px; }
+  .input-area button { padding: 12px; }
+}
 </style>
 </head>
+
 <body>
-<header><h1>🧠 DevMate AI 3.2</h1><p>Több tantárgy · többnyelvű keresés · keresési összefoglaló · matematika</p></header>
-<main>
-<section class="panel wide">
-<strong>Rendszerállapot</strong>
-<p id="status">● Saját tudás és matematikai modul aktív</p>
-<p class="small">Ez egy ingyenes, böngészőben futó oktatási prototípus. Beépített ismereteket, matematikai szabályokat és Wikipédia-keresést használ; nem teljes értékű nyelvi modell.</p>
-</section>
-<section class="panel">
-<h2>💬 Beszélgetés</h2>
-<div id="chat" aria-live="polite"><div class="msg bot">Szia! Én vagyok a DevMate AI 3.2. Segítek tanulni, számolni, tantárgyi kérdésekben és egyszerű nyelvi kérdésekben. Ha valamire nem tudom a választ, megpróbálok utánanézni az interneten.</div></div>
-<textarea id="message" placeholder="Írd ide a kérdésed... (Enter = küldés, Shift+Enter = új sor)"></textarea>
-<div class="row" style="margin-top:8px"><button id="send">Üzenet küldése</button><button id="resetChat" class="secondary">Beszélgetés ürítése</button></div>
-</section>
-<section class="panel">
-<h2>📘 Tantárgyak</h2>
-<div class="result"><span class="tag">Matematika</span><p class="small">Alapműveletek, zárójelek, műveleti sorrend és százalékszámítás.</p></div>
-<div class="result"><span class="tag">Természettudományok</span><p class="small">Fizika, kémia, biológia és földrajz: beépített alapok és internetes keresés.</p></div>
-<div class="result"><span class="tag">Nyelvek</span><p class="small">Magyar és néhány gyakori angol, német, ukrán kifejezés; más kérdésekhez keresés.</p></div>
-<div class="result"><span class="tag">Egyéb tantárgyak</span><p class="small">Történelem, irodalom és más témák esetén is megpróbál keresni.</p></div>
-</section>
-<section class="panel">
-<h2>🔎 Internetes keresés</h2>
-<input id="searchQuery" placeholder="Mit keressen a DevMate?">
-<select id="searchLanguage" aria-label="Keresés nyelve" style="width:100%;margin-top:8px;border:1px solid #3a4d6e;background:#0d1729;color:var(--text);border-radius:10px;padding:12px;font:inherit"><option value="auto">Automatikus nyelvválasztás</option><option value="hu">Magyar</option><option value="en">English</option><option value="de">Deutsch</option><option value="uk">Українська</option></select>
-<button id="searchBtn" style="width:100%;margin-top:8px">Keresés indítása</button><div id="results" aria-live="polite"></div>
-</section>
-<section class="panel">
-<h2>📚 Saját tudásbázis</h2><p class="small">A mentett tudás ezen a böngészőn és eszközön marad.</p>
-<div id="knowledgeCount" class="small">Mentett elemek: 0</div><div id="knowledgeList"></div>
-<div class="row" style="margin-top:10px"><button id="exportKnowledge" class="secondary">Tudás exportálása</button><button id="importKnowledge" class="secondary">Tudás importálása</button><input id="importFile" type="file" accept="application/json" hidden></div>
-</section>
-<section class="panel wide"><h2>ℹ️ Fontos tudnivaló</h2><p class="small">A DevMate nem tud garantáltan minden tantárgyi kérdésre helyes választ adni. A keresési találatokat ellenőrizd, különösen házi feladatnál és fontos tényeknél. Ne adj meg személyes vagy jelszóval kapcsolatos adatokat.</p></section>
-</main><footer>DevMate AI 3.2 · ingyenes, kísérleti oktatási prototípus</footer>
-<script>
-"use strict";
-const STORE_KEY="devmate_v3_knowledge", HISTORY_KEY="devmate_v3_history";
-function normalize(s){return String(s).toLocaleLowerCase("hu-HU").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").trim();}
-const Knowledge={
- items:[],
- load(){try{const x=JSON.parse(localStorage.getItem(STORE_KEY)||"[]");this.items=Array.isArray(x)?x:[]}catch{this.items=[]}this.render()},
- save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(this.items));this.render()}catch{alert("Nem sikerült menteni a böngésző tárhelyére.")}},
- add(item){const title=String(item.title||"Mentett információ").slice(0,180),text=String(item.text||"").slice(0,5000);if(!text.trim()||this.items.some(x=>x.title===title&&x.text===text))return false;this.items.unshift({title,text,source:item.source||"",savedAt:new Date().toISOString()});this.items=this.items.slice(0,300);this.save();return true},
- find(q){const terms=normalize(q).split(/\s+/).filter(x=>x.length>2);return this.items.map(item=>({item,score:terms.filter(t=>normalize(item.title+" "+item.text).includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3)},
- render(){document.getElementById("knowledgeCount").textContent="Mentett elemek: "+this.items.length;const root=document.getElementById("knowledgeList");root.replaceChildren();this.items.forEach((it,i)=>{const d=document.createElement("div");d.className="memory";const b=document.createElement("strong");b.textContent=it.title;const p=document.createElement("p");p.className="small";p.textContent=it.text;const del=document.createElement("button");del.className="danger";del.textContent="Törlés";del.onclick=()=>{this.items.splice(i,1);this.save()};d.append(b,p,del);if(it.source){const a=document.createElement("a");a.href=it.source;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Forrás";d.append(a)}root.append(d)})}
-};
-const MathSolver={
- solve(raw){
-  let s=normalize(raw);
-  s=s.replace(/mennyi|szamold ki|szamitsd ki|kerlek|kerem|eredmenye|eredmenyet|az eredmeny|szazalek|szazaleka|szazalekot/g," ");
-  s=s.replace(/plusz|meg/g,"+").replace(/minusz/g,"-").replace(/szorozva|szorral|szer/g,"*").replace(/osztva/g,"/");
-  s=s.replace(/[?=]/g," ").replace(/,/g,".").replace(/[×·]/g,"*").replace(/[÷]/g,"/");
-  // "20% of 500" / "500 20 százaléka" simple Hungarian percentage forms
-  const pct=normalize(raw).match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:a|az)?\s*(?:nak|nek)?\s*(?:mi|mennyi|erteke)?\s*(\d+(?:[.,]\d+)?)/);
-  if(pct)return Number(pct[1].replace(",","."))*Number(pct[2].replace(",","."))/100;
-  const compact=s.replace(/\s+/g,"");if(!compact||/^\d{4}-\d{1,2}-\d{1,2}$/.test(compact)||!/[+\-*/]/.test(compact)||!/^[\d+\-*/().]+$/.test(compact))return null;
-  const tok=compact.match(/\d+(?:\.\d+)?|[()+\-*/]/g);if(!tok||tok.join("")!==compact)return null;let p=0;
-  function factor(){let x=tok[p++];if(x==="+")return factor();if(x==="-")return -factor();if(x==="("){let v=expr();if(tok[p++]!==")")throw 0;return v}if(x===undefined||! /^\d/.test(x))throw 0;return Number(x)}
-  function term(){let v=factor();while(tok[p]==="*"||tok[p]==="/"){let op=tok[p++],n=factor();if(op==="/"&&n===0)throw 0;v=op==="*"?v*n:v/n}return v}
-  function expr(){let v=term();while(tok[p]==="+"||tok[p]==="-"){let op=tok[p++],n=term();v=op==="+"?v+n:v-n}return v}
-  try{let v=expr();return p===tok.length&&Number.isFinite(v)?v:null}catch{return null}
- }
-};
-const facts=[
- {keys:["magyarorszag fovarosa","mi magyarorszag fovarosa","hungary capital"],a:"Magyarország fővárosa Budapest."},
- {keys:["franciaorszag fovarosa","mi franciaorszag fovarosa"],a:"Franciaország fővárosa Párizs."},
- {keys:[" nemetorszag fovarosa","nemetorszag fovarosa","mi nemetorszag fovarosa"],a:"Németország fővárosa Berlin."},
- {keys:["fold legnagyobb oceanja","legnagyobb ocean"],a:"A Föld legnagyobb óceánja a Csendes-óceán."},
- {keys:["viz keplete","mi a viz keplete"],a:"A víz kémiai képlete H₂O: két hidrogén- és egy oxigénatom alkotja."},
- {keys:["viz forraspontja","mikor forr a viz"],a:"Normál légköri nyomáson a tiszta víz 100 °C-on forr. A forráspont a légnyomástól is függ."},
- {keys:["viz fagyaspontja","mikor fagy meg a viz"],a:"Normál légköri nyomáson a tiszta víz 0 °C körül fagy meg."},
- {keys:["newton masodik torvenye","newton 2 torvenye"],a:"Newton második törvénye: az eredő erő egyenlő a tömeg és a gyorsulás szorzatával: F = m · a."},
- {keys:["sebesseg keplete","fizikaban sebesseg"],a:"Az átlagsebesség képlete: v = s / t, vagyis megtett út osztva az eltelt idővel."},
- {keys:["fotoszintezis"],a:"A fotoszintézis során a növények fényenergia segítségével szén-dioxidból és vízből cukrot állítanak elő, miközben oxigén szabadul fel."},
- {keys:["naprendszer bolygok"],a:"A Naprendszer nyolc bolygója a Naptól kifelé: Merkúr, Vénusz, Föld, Mars, Jupiter, Szaturnusz, Uránusz és Neptunusz."},
- {keys:["fold legnagyobb kontinense","legnagyobb kontinens"],a:"A legnagyobb kontinens Ázsia."},
- {keys:["mi a gravitacio","gravitacio"],a:"A gravitáció a tömeggel rendelkező testek közötti vonzó kölcsönhatás. A Föld gravitációja a felszín felé gyorsítja a szabadon eső testeket."},
- {keys:["atom"],a:"Az atom az anyag egyik alapvető építőegysége. Atommagból (protonokból és neutronokból) és elektronokból áll."},
- {keys:["mi a demokrácia","demokracia"],a:"A demokrácia olyan államforma, amelyben a közhatalom forrása a nép; az állampolgárok választásokon keresztül is részt vehetnek a döntésekben."},
- {keys:["mi a fonev","fonev"],a:"A főnév élőlények, tárgyak, dolgok, gondolati fogalmak nevét jelölő szófaj. Például: kutya, asztal, szeretet."},
- {keys:["ige"],a:"Az ige cselekvést, történést vagy létezést fejez ki. Például: fut, esik, van."}
-];
-const language={
- "hello":"Angolul a “hello” jelentése: „szia” vagy „helló”.",
- "thank you":"Angolul a “thank you” jelentése: „köszönöm”.",
- "good morning":"Angolul a “good morning” jelentése: „jó reggelt”.",
- "szia angolul":"A „szia” angolul lehet “hello” vagy kötetlenül “hi”.",
- "koszonom angolul":"A „köszönöm” angolul “thank you”.",
- "hello magyarul":"A “hello” magyarul „szia” vagy „helló”.",
- "дякую magyarul":"Az ukrán „дякую” magyarul azt jelenti: „köszönöm”.",
- "привіт magyarul":"Az ukrán „привіт” magyarul: „szia”.",
- "thank you magyarul":"A “thank you” magyarul „köszönöm”."
-};
-const Understanding={
- intent(s){let t=normalize(s);if(/\b(szia|hello|hi|jo napot|udv)\b/.test(t))return"greeting";if(/\b(keress|nezz utana|kutass|legfrissebb|aktualis)\b/.test(t))return"search";if(/html|css|javascript|programoz|kod|weboldal|hiba/.test(t))return"coding";if(/koszi|koszon|koszonom/.test(t))return"thanks";return"general"}
-};
-const WebSearch={
- detectLanguage(q){
-  if(/[\u0400-\u04FF]/.test(q))return "uk";
-  const t=normalize(q);
-  if(/\b(the|what|who|when|where|why|how|explain|capital|photosynthesis|gravity|history)\b/.test(t))return "en";
-  if(/\b(der|die|das|was|wer|wann|wo|warum|wie|hauptstadt|erklaere)\b/.test(t))return "de";
-  return "hu";
- },
- async search(q,requested="auto"){
-  const lang=requested==="auto"?this.detectLanguage(q):requested;
-  const names={hu:"Magyar",en:"English",de:"Deutsch",uk:"Українська"};
-  const url=`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&format=json&origin=*&srlimit=5`;
-  const r=await fetch(url);if(!r.ok)throw Error("A "+names[lang]+" nyelvű kereső nem érhető el.");
-  const d=await r.json();return(d.query?.search||[]).map(x=>({title:x.title,snippet:x.snippet.replace(/<[^>]*>/g,""),url:`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g,"_"))}`,language:lang,languageName:names[lang]}));
- }
-};
-const SearchSummary={
- clean(value){const box=document.createElement("div");box.innerHTML=String(value||"");return(box.textContent||"").replace(/\s+/g," ").trim()},
- make(question,results){
-  const stop=new Set((WebSearch.detectLanguage(question)==="en"?"what the is are of in on for to a an and how why who when where":"mi a az hogy és vagy van volt mit hogyan miért mikor hol ki melyik mennyi").split(/\s+/));
-  const terms=normalize(question).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>2&&!stop.has(w));
-  const candidates=[];
-  results.forEach((r,index)=>{
-   const clean=this.clean(r.snippet);
-   const sentences=clean.split(/(?<=[.!?])\s+/).filter(Boolean);
-   (sentences.length?sentences:[clean]).forEach(sentence=>{
-    const n=normalize(sentence);const score=terms.reduce((sum,t)=>sum+(n.includes(t)?1:0),0)+(index===0?0.15:0);
-    if(sentence.length>24)candidates.push({sentence,score,index});
-   });
+<div class="container">
+
+<header>
+  <h1>DevMate AI</h1>
+  <div class="subtitle">A saját AI-asszisztensed</div>
+</header>
+
+<div class="modes">
+  <button class="mode active" id="general">Általános AI</button>
+  <button class="mode" id="developer">Fejlesztői AI</button>
+</div>
+
+<div id="status">
+  Az AI-modell még nincs betöltve.
+</div>
+
+<button id="load">AI-modell betöltése</button>
+
+<div id="chat">
+  <div class="message ai">
+    Szia! Én vagyok a DevMate AI.
+    Töltsd be a modellt, és kezdhetünk!
+  </div>
+</div>
+
+<div class="input-area">
+  <input id="message" type="text"
+    placeholder="Írd ide az üzenetedet...">
+  <button id="send">Küldés</button>
+</div>
+
+<div class="search-panel">
+  <h3>🌐 Internetes keresés</h3>
+
+  <p>Írd be, mit szeretnél megkeresni:</p>
+
+  <input id="searchQuery"
+    type="text"
+    placeholder="Például: Magyarország fővárosa">
+
+  <div class="search-buttons">
+    <button class="search-button" id="google">
+      Google
+    </button>
+
+    <button class="search-button" id="bing">
+      Bing
+    </button>
+
+    <button class="search-button" id="duck">
+      DuckDuckGo
+    </button>
+  </div>
+
+  <p>
+    Másold ide a keresés során talált szöveget:
+  </p>
+
+  <textarea id="searchResults"
+    placeholder="Ide illeszd be a keresési találatokat..."></textarea>
+
+  <button id="analyze">
+    Keresési találatok elemzése
+  </button>
+</div>
+
+<footer>
+  DevMate AI – ingyenes, böngészőben futó változat
+</footer>
+
+</div>
+
+<script type="module">
+
+import { pipeline, env } from
+"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+
+env.allowLocalModels = false;
+env.useBrowserCache = true;
+
+const statusText = document.getElementById("status");
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const sendButton = document.getElementById("send");
+const loadButton = document.getElementById("load");
+
+const generalButton = document.getElementById("general");
+const developerButton = document.getElementById("developer");
+
+const searchQuery = document.getElementById("searchQuery");
+const searchResults = document.getElementById("searchResults");
+
+const googleButton = document.getElementById("google");
+const bingButton = document.getElementById("bing");
+const duckButton = document.getElementById("duck");
+const analyzeButton = document.getElementById("analyze");
+
+let generator = null;
+let loading = false;
+let sending = false;
+let currentMode = "general";
+let conversation = [];
+
+function addMessage(type, text) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  conversation = [];
+
+  generalButton.classList.toggle(
+    "active", mode === "general"
+  );
+
+  developerButton.classList.toggle(
+    "active", mode === "developer"
+  );
+
+  addMessage(
+    "ai",
+    mode === "general"
+      ? "Általános AI mód kiválasztva."
+      : "Fejlesztői AI mód kiválasztva."
+  );
+}
+
+generalButton.addEventListener("click", () => {
+  setMode("general");
+});
+
+developerButton.addEventListener("click", () => {
+  setMode("developer");
+});
+
+// AI-MODELL BETÖLTÉSE
+
+async function loadAI() {
+  if (generator || loading) return;
+
+  loading = true;
+  loadButton.disabled = true;
+
+  statusText.textContent =
+    "Az AI-modell letöltése folyamatban van...";
+
+  try {
+    generator = await pipeline(
+      "text-generation",
+      "onnx-community/Qwen2.5-0.5B-Instruct",
+      {
+        dtype: "q4",
+        device: "wasm"
+      }
+    );
+
+    statusText.textContent =
+      "Az AI-modell sikeresen betöltődött!";
+
+    addMessage("ai", "A DevMate AI készen áll!");
+
+  } catch (error) {
+    generator = null;
+
+    statusText.textContent =
+      "Nem sikerült betölteni az AI-modellt.";
+
+    addMessage(
+      "ai",
+      "Hiba: " + (error.message || String(error))
+    );
+
+  } finally {
+    loading = false;
+    loadButton.disabled = false;
+  }
+}
+
+loadButton.addEventListener("click", loadAI);
+
+// KERESŐRENDSZER
+
+function openSearch(engine) {
+  const query = searchQuery.value.trim();
+
+  if (!query) {
+    addMessage(
+      "ai",
+      "Először írd be, mit szeretnél megkeresni!"
+    );
+    return;
+  }
+
+  const encoded = encodeURIComponent(query);
+
+  const urls = {
+    google: "https://www.google.com/search?q=" + encoded,
+    bing: "https://www.bing.com/search?q=" + encoded,
+    duck: "https://duckduckgo.com/?q=" + encoded
+  };
+
+  window.open(
+    urls[engine],
+    "_blank",
+    "noopener,noreferrer"
+  );
+
+  statusText.textContent =
+    "A keresés megnyitva. Másold be a találatokat az elemzéshez.";
+}
+
+googleButton.addEventListener("click", () => {
+  openSearch("google");
+});
+
+bingButton.addEventListener("click", () => {
+  openSearch("bing");
+});
+
+duckButton.addEventListener("click", () => {
+  openSearch("duck");
+});
+
+// AI VÁLASZ GENERÁLÁSA
+
+async function generateAnswer(userText, context = "") {
+  if (!generator) {
+    addMessage(
+      "ai",
+      "Először töltsd be az AI-modellt!"
+    );
+    return;
+  }
+
+  if (sending) return;
+
+  sending = true;
+  sendButton.disabled = true;
+  analyzeButton.disabled = true;
+
+  const systemPrompt = currentMode === "developer"
+    ? "Te a DevMate AI fejlesztői asszisztense vagy. Segíts programozásban, kódírásban és hibakeresésben. Magyarul válaszolj, világosan és pontosan."
+    : "Te a DevMate AI általános asszisztense vagy. Segíts a felhasználónak a kérdéseiben. Magyarul válaszolj, érthetően és hasznosan. Matematikai és tudományos kérdéseknél törekedj a pontos megoldásra.";
+
+  let fullUserText = userText;
+
+  if (context) {
+    fullUserText +=
+      "\n\nKeresésből származó információk:\n" +
+      context +
+      "\n\nA feladatod: elemezd a kapott információkat, " +
+      "hasonlítsd össze őket, és készíts pontos választ. " +
+      "Ha ellentmondásokat találsz, jelezd. " +
+      "Ne találj ki nem szereplő forrásokat vagy adatokat.";
+  }
+
+  conversation.push({
+    role: "user",
+    content: fullUserText
   });
-  const chosen=[];const seen=new Set();
-  candidates.sort((a,b)=>b.score-a.score||a.index-b.index).forEach(item=>{
-   const key=normalize(item.sentence);if(chosen.length<3&&item.score>0&&!seen.has(key)){seen.add(key);chosen.push(item)}
-  });
-  if(!chosen.length){results.slice(0,3).forEach(r=>{const t=this.clean(r.snippet);if(t)chosen.push({sentence:t})})}
-  const lines=chosen.slice(0,3).map(x=>"• "+x.sentence);
-  return "A keresési találatok kivonatai alapján ezt lehet röviden összefoglalni:\n\n"+lines.join("\n\n")+"\n\nFontos: ez a válasz a kereső által megadott rövid kivonatokból készült, nem teljes cikkek feldolgozásából. A lenti forrásokat érdemes megnyitni és ellenőrizni.";
- }
-};
-const Reasoning={
- answer(text){
-  const t=normalize(text),math=MathSolver.solve(text);if(math!==null)return "Kiszámoltam! Az eredmény: "+new Intl.NumberFormat("hu-HU",{maximumFractionDigits:8}).format(math);
-  const known=facts.find(f=>f.keys.some(k=>t.includes(normalize(k))));if(known)return known.a;
-  for(const [k,v] of Object.entries(language))if(t===normalize(k)||t.includes(normalize(k)))return v;
-  const learned=Knowledge.find(text);if(learned.length)return "A saját tudásbázisomban ezt találtam:\n"+learned.map(x=>"• "+x.item.title+": "+x.item.text).join("\n\n");
-  const intent=Understanding.intent(text);if(intent==="greeting")return"Szia! Miben segíthetek? Kérdezhetsz bármelyik tantárgyról.";
-  if(intent==="thanks")return"Szívesen! Folytassuk, ha szeretnéd.";
-  if(intent==="coding")return"Szívesen segítek programozásban. Írd le, mit szeretnél létrehozni, vagy másold be a hibás kódot.";
-  return null;
- }
-};
-const UI={
- addMessage(text,role){const n=document.createElement("div");n.className="msg "+role;n.textContent=text;const c=document.getElementById("chat");c.append(n);c.scrollTop=c.scrollHeight},
- status(s){document.getElementById("status").textContent="● "+s},
- async showSearch(q,target,lang="auto"){target.replaceChildren();const l=document.createElement("p");l.className="small";l.textContent="Keresés folyamatban…";target.append(l);try{const rs=await WebSearch.search(q,lang);target.replaceChildren();if(!rs.length){target.textContent="Nem találtam megfelelő találatot.";return rs}rs.forEach(x=>{const d=document.createElement("article");d.className="result";const b=document.createElement("strong");b.textContent=x.title+" · "+x.languageName;const p=document.createElement("p");p.className="small";p.textContent=SearchSummary.clean(x.snippet);const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Forrás megnyitása";const save=document.createElement("button");save.textContent="Jóváhagyom és elmentem";save.style.marginLeft="8px";save.onclick=()=>{save.textContent=Knowledge.add({title:x.title,text:x.snippet,source:x.url})?"Elmentve ✓":"Már mentve van";save.disabled=true};d.append(b,p,a,save);target.append(d)});return rs}catch(e){target.textContent="A keresés sikertelen: "+e.message;return[]}},
- async send(){const inp=document.getElementById("message"),text=inp.value.trim();if(!text)return;inp.value="";this.addMessage(text,"user");this.status("Kérdés értelmezése…");let ans=Reasoning.answer(text);if(ans){this.addMessage(ans,"bot");this.status("Válasz saját tudásból");return}
-  this.addMessage("Ezt a saját tudásomból még nem tudom biztosan. Megpróbálok utánanézni az interneten…","bot");document.getElementById("searchQuery").value=text;this.status("Internetes keresés…");const rs=await this.showSearch(text,document.getElementById("results"),document.getElementById("searchLanguage").value);
-  if(rs.length){this.addMessage(SearchSummary.make(text,rs),"bot")}else this.addMessage("Nem találtam használható találatot. Próbáld másképp megfogalmazni a kérdést.","bot");
-  this.status("Készen áll")
- }
-};
-document.getElementById("send").addEventListener("click",()=>UI.send());
-document.getElementById("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();UI.send()}});
-document.getElementById("resetChat").addEventListener("click",()=>{document.getElementById("chat").replaceChildren();UI.addMessage("Új beszélgetés indult. Miben segíthetek?","bot")});
-document.getElementById("searchBtn").addEventListener("click",()=>{const q=document.getElementById("searchQuery").value.trim();if(q)UI.showSearch(q,document.getElementById("results"),document.getElementById("searchLanguage").value)});
-document.getElementById("exportKnowledge").addEventListener("click",()=>{const b=new Blob([JSON.stringify(Knowledge.items,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="devmate-tudasbazis.json";a.click();URL.revokeObjectURL(u)});
-document.getElementById("importKnowledge").addEventListener("click",()=>document.getElementById("importFile").click());
-document.getElementById("importFile").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;d.slice(0,300).forEach(x=>Knowledge.add(x));alert("Importálás kész.")}catch{alert("Nem sikerült beolvasni a fájlt.")}e.target.value=""});
-Knowledge.load();UI.status("Saját tudás · matematika · többnyelvű keresés · összefoglaló aktív");
+
+  const recentMessages = conversation.slice(-8);
+
+  const prompt =
+    "<|im_start|>system\n" +
+    systemPrompt +
+    "<|im_end|>\n" +
+    recentMessages.map(item =>
+      "<|im_start|>" + item.role + "\n" +
+      item.content +
+      "<|im_end|>"
+    ).join("\n") +
+    "\n<|im_start|>assistant\n";
+
+  statusText.textContent = "A DevMate AI gondolkodik...";
+
+  try {
+    const result = await generator(prompt, {
+      max_new_tokens: 220,
+      do_sample: true,
+      temperature: 0.5,
+      top_p: 0.9
+    });
+
+    let answer = result[0].generated_text || "";
+
+    answer = answer.slice(prompt.length);
+    answer = answer.split("<|im_end|>")[0].trim();
+
+    if (!answer) {
+      answer = "Most nem sikerült választ létrehoznom. Próbáld újra!";
+    }
+
+    addMessage("ai", answer);
+
+    conversation.push({
+      role: "assistant",
+      content: answer
+    });
+
+    statusText.textContent =
+      "A DevMate AI működik.";
+
+  } catch (error) {
+    statusText.textContent =
+      "Hiba történt a válasz létrehozásakor.";
+
+    addMessage(
+      "ai",
+      "Hiba: " + (error.message || String(error))
+    );
+
+    conversation.pop();
+
+  } finally {
+    sending = false;
+    sendButton.disabled = false;
+    analyzeButton.disabled = false;
+  }
+}
+
+// NORMÁL ÜZENETKÜLDÉS
+
+async function sendMessage() {
+  const value = input.value.trim();
+
+  if (!value || sending) return;
+
+  addMessage("user", value);
+  input.value = "";
+
+  await generateAnswer(value);
+}
+
+sendButton.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
+});
+
+// KERESÉSI TALÁLATOK ELEMZÉSE
+
+async function analyzeResults() {
+  const query = searchQuery.value.trim();
+  const results = searchResults.value.trim();
+
+  if (!query) {
+    addMessage("ai", "Írd be a keresési kérdést!");
+    return;
+  }
+
+  if (!results) {
+    addMessage(
+      "ai",
+      "Először másold be a keresési találatokat!"
+    );
+    return;
+  }
+
+  if (!generator) {
+    addMessage(
+      "ai",
+      "Először töltsd be az AI-modellt!"
+    );
+    return;
+  }
+
+  addMessage(
+    "user",
+    "Keresés elemzése: " + query
+  );
+
+  await generateAnswer(
+    "Válaszolj erre a kérdésre: " + query,
+    results
+  );
+}
+
+analyzeButton.addEventListener(
+  "click",
+  analyzeResults
+);
+
 </script>
-</body></html>
+</body>
+</html>
