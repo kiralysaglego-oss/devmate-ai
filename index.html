@@ -67,11 +67,11 @@ button {
 
 .progress-container {
   width: 100%;
-  height: 9px;
+  height: 13px;
   background: #303849;
   border-radius: 10px;
   overflow: hidden;
-  margin-bottom: 15px;
+  margin-bottom: 8px;
   display: none;
 }
 
@@ -80,6 +80,15 @@ button {
   width: 0%;
   background: #3478ed;
   transition: width 0.2s;
+}
+
+#progressText {
+  display: none;
+  text-align: center;
+  color: #70a5ff;
+  font-weight: bold;
+  margin: 8px 0 15px;
+  font-size: 15px;
 }
 
 #load, #send, .search-button, #analyze {
@@ -215,6 +224,8 @@ footer {
   <div id="progressBar"></div>
 </div>
 
+<div id="progressText">Letöltés: 0%</div>
+
 <button id="load">AI-modell betöltése</button>
 
 <div id="chat">
@@ -292,6 +303,9 @@ const progressContainer =
 const progressBar =
   document.getElementById("progressBar");
 
+const progressText =
+  document.getElementById("progressText");
+
 let generator = null;
 let loading = false;
 let sending = false;
@@ -304,6 +318,15 @@ function addMessage(type, text) {
   div.textContent = text;
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
+}
+
+function updateProgress(percent, label = "Letöltés") {
+  const value = Math.max(0, Math.min(100, percent));
+
+  progressBar.style.width = value + "%";
+
+  progressText.textContent =
+    label + ": " + Math.round(value) + "%";
 }
 
 function setMode(mode) {
@@ -343,7 +366,9 @@ async function loadAI() {
   loadButton.disabled = true;
 
   progressContainer.style.display = "block";
-  progressBar.style.width = "0%";
+  progressText.style.display = "block";
+
+  updateProgress(0);
 
   statusText.textContent =
     "Az AI-modell előkészítése...";
@@ -368,21 +393,23 @@ async function loadAI() {
               "Modellfájl letöltése...";
           }
 
-          if (
-            info.status === "progress" &&
-            typeof info.progress === "number"
-          ) {
-            const percent = Math.max(
-              0,
-              Math.min(100, info.progress)
-            );
+          if (info.status === "progress") {
 
-            progressBar.style.width =
-              percent + "%";
+            let percent = info.progress;
 
-            statusText.textContent =
-              "Letöltés: " +
-              Math.round(percent) + "%";
+            if (
+              typeof percent !== "number" &&
+              info.total > 0
+            ) {
+              percent =
+                (info.loaded / info.total) * 100;
+            }
+
+            if (typeof percent === "number") {
+              updateProgress(percent);
+              statusText.textContent =
+                "A modell letöltése folyamatban...";
+            }
           }
 
           if (info.status === "done") {
@@ -398,7 +425,7 @@ async function loadAI() {
       }
     );
 
-    progressBar.style.width = "100%";
+    updateProgress(100, "Betöltés");
 
     statusText.textContent =
       "A DevMate AI sikeresen betöltődött!";
@@ -413,6 +440,9 @@ async function loadAI() {
 
     statusText.textContent =
       "Nem sikerült betölteni az AI-modellt.";
+
+    progressText.textContent =
+      "A betöltés sikertelen.";
 
     progressBar.style.width = "0%";
 
