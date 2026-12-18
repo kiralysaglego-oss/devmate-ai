@@ -1,150 +1,271 @@
 
-import { pipeline, env } from
-  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevMate AI</title>
+  <style>
+    * { box-sizing: border-box; }
 
-env.allowLocalModels = false;
-env.useBrowserCache = true;
-env.backends.onnx.wasm.numThreads = 1;
-
-let generator = null;
-let loading = false;
-let generating = false;
-
-function send(type, data = {}) {
-  self.postMessage({ type, ...data });
-}
-
-function getError(error) {
-  return error?.message || String(error);
-}
-
-self.onmessage = async (event) => {
-  const { type, prompt, max_new_tokens } = event.data || {};
-
-  if (type === "load") {
-    if (generator) {
-      send("ready");
-      return;
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #10131b;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    if (loading) return;
+    header {
+      padding: 18px;
+      background: #191f2c;
+      border-bottom: 1px solid #30394b;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-    loading = true;
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #5865f2;
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      font-weight: bold;
+    }
 
-    send("status", {
-      message: "A modell letöltésének előkészítése..."
-    });
+    header h1 {
+      font-size: 19px;
+      margin: 0;
+    }
 
-    try {
-      const model = await pipeline(
-        "text-generation",
-        "onnx-community/Qwen2.5-0.5B-Instruct",
-        {
-          dtype: "q4",
-          device: "wasm",
+    header p {
+      margin: 4px 0 0;
+      color: #9da9bd;
+      font-size: 12px;
+    }
 
-          progress_callback: (info) => {
-            if (info.status === "progress") {
-              send("progress", {
-                status: "progress",
-                progress: info.progress ?? 0,
-                file: info.file || ""
-              });
-            }
+    #status {
+      margin-left: auto;
+      color: #61df9a;
+      font-size: 12px;
+    }
 
-            if (
-              info.status === "initiate" ||
-              info.status === "download"
-            ) {
-              send("status", {
-                message: "Modellfájlok letöltése..."
-              });
-            }
+    #chat {
+      flex: 1;
+      width: 100%;
+      max-width: 850px;
+      margin: auto;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-            if (info.status === "done") {
-              send("status", {
-                message: "Fájl letöltve, előkészítés..."
-              });
-            }
-          }
+    .message {
+      max-width: 90%;
+      padding: 13px 15px;
+      border-radius: 15px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #5865f2;
+    }
+
+    .ai {
+      align-self: flex-start;
+      background: #202838;
+      border: 1px solid #303b50;
+    }
+
+    .system {
+      align-self: center;
+      color: #ffb6b6;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    #typing {
+      color: #9da9bd;
+      font-size: 13px;
+      display: none;
+      padding: 0 16px 10px;
+      text-align: center;
+    }
+
+    footer {
+      width: 100%;
+      max-width: 850px;
+      margin: auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      gap: 9px;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      min-height: 48px;
+      max-height: 120px;
+      border: 1px solid #374258;
+      border-radius: 13px;
+      background: #1b2331;
+      color: white;
+      padding: 13px;
+      font: inherit;
+      outline: none;
+    }
+
+    button {
+      width: 52px;
+      border: 0;
+      border-radius: 13px;
+      background: #5865f2;
+      color: white;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">D</div>
+    <div>
+      <h1>DevMate AI</h1>
+      <p>Személyes mesterséges intelligencia</p>
+    </div>
+    <span id="status">● Online</span>
+  </header>
+
+  <main id="chat">
+    <div class="message ai">
+      Szia! Én vagyok a DevMate AI. Miben segíthetek?
+    </div>
+  </main>
+
+  <div id="typing">A DevMate gondolkodik...</div>
+
+  <footer>
+    <textarea
+      id="input"
+      placeholder="Írd ide az üzeneted..."
+      rows="1"
+    ></textarea>
+    <button id="send" aria-label="Küldés">➤</button>
+  </footer>
+
+  <script>
+    const API_URL =
+      "https://noisy-dawn-a2b0.jarokrisztofer.workers.dev/api/chat";
+
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("input");
+    const sendButton = document.getElementById("send");
+    const typing = document.getElementById("typing");
+    const status = document.getElementById("status");
+
+    let history = [];
+    let busy = false;
+
+    function addMessage(text, type) {
+      const div = document.createElement("div");
+      div.className = "message " + type;
+      div.textContent = text;
+      chat.appendChild(div);
+      window.scrollTo(0, document.body.scrollHeight);
+      return div;
+    }
+
+    async function sendMessage() {
+      const message = input.value.trim();
+
+      if (!message || busy) return;
+
+      addMessage(message, "user");
+      input.value = "";
+
+      busy = true;
+      sendButton.disabled = true;
+      typing.style.display = "block";
+      status.textContent = "● Kapcsolódás...";
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: message,
+            history: history
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || data.message || "Szerverhiba: " + response.status
+          );
         }
-      );
 
-      send("status", {
-        message: "A modell inicializálása..."
-      });
+        const answer =
+          data.answer || data.response || data.text;
 
-      generator = model;
+        if (typeof answer !== "string" || !answer.trim()) {
+          throw new Error("A szerver nem küldött érvényes AI-választ.");
+        }
 
-      send("ready");
+        addMessage(answer, "ai");
 
-    } catch (error) {
-      generator = null;
+        history.push(
+          { role: "user", content: message },
+          { role: "assistant", content: answer }
+        );
 
-      send("error", {
-        message: "Modellbetöltési hiba: " + getError(error)
-      });
+        if (history.length > 20) {
+          history = history.slice(-20);
+        }
 
-    } finally {
-      loading = false;
-    }
+        status.textContent = "● Online";
 
-    return;
-  }
+      } catch (error) {
+        addMessage(
+          "Hiba: " + error.message,
+          "system"
+        );
 
-  if (type === "generate") {
-    if (!generator) {
-      send("error", {
-        message: "Az AI-modell még nincs betöltve."
-      });
-      return;
-    }
+        status.textContent = "● Hiba a kapcsolatban";
 
-    if (generating) return;
-
-    if (
-      typeof prompt !== "string" ||
-      !prompt.trim()
-    ) {
-      send("error", {
-        message: "Üres vagy hibás üzenet."
-      });
-      return;
-    }
-
-    generating = true;
-
-    send("status", {
-      message: "A DevMate AI gondolkodik..."
-    });
-
-    try {
-      const result = await generator(prompt, {
-        max_new_tokens: Math.min(
-          Math.max(Number(max_new_tokens) || 120, 1),
-          160
-        ),
-        do_sample: false,
-        return_full_text: false
-      });
-
-      const answer = result?.[0]?.generated_text;
-
-      if (typeof answer !== "string") {
-        throw new Error("Nem érkezett érvényes válasz.");
+      } finally {
+        busy = false;
+        sendButton.disabled = false;
+        typing.style.display = "none";
+        input.focus();
       }
-
-      send("answer", {
-        text: answer.trim()
-      });
-
-    } catch (error) {
-      send("error", {
-        message: "Válaszgenerálási hiba: " + getError(error)
-      });
-
-    } finally {
-      generating = false;
     }
-  }
-};
+
+    sendButton.addEventListener("click", sendMessage);
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>
