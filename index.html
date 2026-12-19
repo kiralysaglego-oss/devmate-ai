@@ -5,65 +5,134 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevMate AI</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;background:#0b1020;color:#f5f7ff;
  font-family:Arial,sans-serif;min-height:100vh;
  display:flex;flex-direction:column
 }
+
 header{
  padding:17px 20px;background:#121a2d;
  border-bottom:1px solid #293550;
  display:flex;align-items:center;gap:12px
 }
+
 .logo{
  width:42px;height:42px;border-radius:13px;
  background:linear-gradient(135deg,#6575ff,#9a58e9);
  display:grid;place-items:center;font-size:23px;font-weight:bold
 }
+
 h1{font-size:19px;margin:0}
 .sub{font-size:12px;color:#9daac5;margin-top:4px}
 #status{margin-left:auto;font-size:12px;color:#69dda0}
+
 main{
  width:100%;max-width:850px;margin:auto;
  padding:20px 14px;flex:1;display:flex;
  flex-direction:column;gap:15px
 }
+
 .welcome{
  text-align:center;margin:auto;padding:25px 10px
 }
+
 .welcome h2{font-size:27px}
 .welcome p{color:#aab5ca}
+
 .message{
  max-width:90%;padding:14px 16px;
  border-radius:17px;line-height:1.55;
  white-space:pre-wrap;overflow-wrap:anywhere
 }
+
 .user{align-self:flex-end;background:#5968f5}
 .ai{align-self:flex-start;background:#19243a;border:1px solid #30405f}
 .error{align-self:center;color:#ff9999;font-size:13px}
+
 #typing{
  display:none;text-align:center;color:#aab5ca;
  font-size:13px;padding:8px
 }
+
 footer{
  width:100%;max-width:850px;margin:auto;
- padding:12px 14px 22px;display:flex;gap:10px
+ padding:10px 14px 22px;
+ display:flex;flex-direction:column;gap:9px
 }
+
+.input-row{
+ display:flex;gap:9px;align-items:flex-end
+}
+
 textarea{
  flex:1;resize:none;min-height:50px;max-height:130px;
  border-radius:15px;border:1px solid #34415d;
  background:#172137;color:white;padding:14px;
  font:inherit;outline:none
 }
+
 button{
- width:54px;border:0;border-radius:15px;
- background:#5968f5;color:white;font-size:22px
+ border:0;border-radius:15px;
+ background:#5968f5;color:white;
+ cursor:pointer
 }
-button:disabled{opacity:.5}
+
+#send{
+ width:54px;height:50px;font-size:22px;flex-shrink:0
+}
+
+#attach{
+ width:50px;height:50px;font-size:25px;
+ background:#263451;flex-shrink:0
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+#fileInput{display:none}
+
+#attachments{
+ display:none;flex-wrap:wrap;gap:8px;
+ padding:4px 2px
+}
+
+.file-chip{
+ display:flex;align-items:center;gap:8px;
+ background:#19243a;border:1px solid #34415d;
+ border-radius:12px;padding:7px 10px;
+ max-width:100%;font-size:12px
+}
+
+.file-chip img{
+ width:35px;height:35px;object-fit:cover;
+ border-radius:6px
+}
+
+.file-name{
+ max-width:150px;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap
+}
+
+.remove-file{
+ background:#873f58;width:25px;height:25px;
+ border-radius:7px;font-size:15px
+}
+
+.attachment-info{
+ color:#9daac5;font-size:11px;padding-left:4px
+}
+
+.chat-file{
+ font-size:12px;margin-top:7px;
+ opacity:.9
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -85,8 +154,27 @@ button:disabled{opacity:.5}
 <div id="typing">A DevMate válaszol...</div>
 
 <footer>
- <textarea id="input" placeholder="Írj a DevMate-nak..." rows="1"></textarea>
- <button id="send" aria-label="Küldés">➤</button>
+ <div id="attachments"></div>
+ <div class="attachment-info" id="fileInfo"></div>
+
+ <div class="input-row">
+  <button id="attach" aria-label="Fájl csatolása">＋</button>
+
+  <input
+   type="file"
+   id="fileInput"
+   multiple
+   accept="image/*,video/*,.pdf,.doc,.docx,.txt,.csv,.json,.js,.html,.css"
+  >
+
+  <textarea
+   id="input"
+   placeholder="Írj a DevMate-nak..."
+   rows="1"
+  ></textarea>
+
+  <button id="send" aria-label="Küldés">➤</button>
+ </div>
 </footer>
 
 <script>
@@ -95,35 +183,182 @@ const API_URL="https://noisy-dawn-a2b0.jarokrisztofer.workers.dev/api/chat";
 const chat=document.getElementById("chat");
 const input=document.getElementById("input");
 const send=document.getElementById("send");
+const attach=document.getElementById("attach");
+const fileInput=document.getElementById("fileInput");
+const attachmentsBox=document.getElementById("attachments");
+const fileInfo=document.getElementById("fileInfo");
 const typing=document.getElementById("typing");
 const status=document.getElementById("status");
 const welcome=document.getElementById("welcome");
 
 let history=[];
 let busy=false;
+let selectedFiles=[];
 
-function addMessage(text,type){
+const MAX_FILES=5;
+const MAX_FILE_SIZE=4*1024*1024;
+const MAX_TOTAL_SIZE=8*1024*1024;
+
+function addMessage(text,type,files=[]){
  const div=document.createElement("div");
  div.className="message "+type;
- div.textContent=text;
+
+ const textDiv=document.createElement("div");
+ textDiv.textContent=text;
+ div.appendChild(textDiv);
+
+ if(files.length){
+  const fileDiv=document.createElement("div");
+  fileDiv.className="chat-file";
+
+  files.forEach(file=>{
+   const item=document.createElement("div");
+   item.textContent="📎 "+file.name;
+   fileDiv.appendChild(item);
+  });
+
+  div.appendChild(fileDiv);
+ }
+
  chat.appendChild(div);
  window.scrollTo(0,document.body.scrollHeight);
 }
 
-async function askAI(message){
+function formatSize(bytes){
+ return bytes<1024*1024
+  ? Math.round(bytes/1024)+" KB"
+  : (bytes/1024/1024).toFixed(1)+" MB";
+}
+
+function renderFiles(){
+ attachmentsBox.innerHTML="";
+
+ if(!selectedFiles.length){
+  attachmentsBox.style.display="none";
+  fileInfo.textContent="";
+  return;
+ }
+
+ attachmentsBox.style.display="flex";
+
+ let total=0;
+
+ selectedFiles.forEach((file,index)=>{
+  total+=file.size;
+
+  const chip=document.createElement("div");
+  chip.className="file-chip";
+
+  if(file.type.startsWith("image/")){
+   const img=document.createElement("img");
+   img.src=file.preview;
+   chip.appendChild(img);
+  }else{
+   const icon=document.createElement("span");
+   icon.textContent=file.type.startsWith("video/")
+    ? "🎥" : "📄";
+   chip.appendChild(icon);
+  }
+
+  const name=document.createElement("span");
+  name.className="file-name";
+  name.textContent=file.name;
+  chip.appendChild(name);
+
+  const remove=document.createElement("button");
+  remove.className="remove-file";
+  remove.textContent="×";
+  remove.onclick=()=>{
+   selectedFiles.splice(index,1);
+   renderFiles();
+  };
+
+  chip.appendChild(remove);
+  attachmentsBox.appendChild(chip);
+ });
+
+ fileInfo.textContent=
+  selectedFiles.length+" fájl · "+formatSize(total);
+}
+
+attach.addEventListener("click",()=>{
+ if(!busy)fileInput.click();
+});
+
+fileInput.addEventListener("change",()=>{
+ const incoming=Array.from(fileInput.files);
+
+ for(const file of incoming){
+  if(selectedFiles.length>=MAX_FILES){
+   alert("Legfeljebb 5 fájlt csatolhatsz egyszerre.");
+   break;
+  }
+
+  if(file.size>MAX_FILE_SIZE){
+   alert(file.name+" túl nagy. A maximális méret 4 MB.");
+   continue;
+  }
+
+  const total=selectedFiles.reduce(
+   (sum,item)=>sum+item.size,0
+  );
+
+  if(total+file.size>MAX_TOTAL_SIZE){
+   alert("Az összes csatolmány legfeljebb 8 MB lehet.");
+   break;
+  }
+
+  if(selectedFiles.some(item=>
+   item.name===file.name && item.size===file.size
+  )){
+   continue;
+  }
+
+  selectedFiles.push({
+   file,
+   name:file.name,
+   type:file.type||"application/octet-stream",
+   size:file.size,
+   preview:file.type.startsWith("image/")
+    ? URL.createObjectURL(file)
+    : null
+  });
+ }
+
+ fileInput.value="";
+ renderFiles();
+});
+
+function readFile(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(
+   new Error("Nem sikerült beolvasni: "+file.name)
+  );
+
+  reader.readAsDataURL(file);
+ });
+}
+
+async function askAI(message,files){
  const response=await fetch(API_URL,{
   method:"POST",
   headers:{"Content-Type":"application/json"},
   body:JSON.stringify({
    message:message,
-   history:history
+   history:history,
+   attachments:files
   })
  });
 
  const data=await response.json();
 
  if(!response.ok){
-  throw new Error(data.error||data.message||"Szerverhiba: "+response.status);
+  throw new Error(
+   data.error||data.message||"Szerverhiba: "+response.status
+  );
  }
 
  let answer=data.answer||data.response||data.text;
@@ -141,34 +376,71 @@ async function askAI(message){
 
 async function sendMessage(){
  const message=input.value.trim();
- if(!message||busy)return;
+
+ if((!message&&!selectedFiles.length)||busy)return;
+
+ const filesToSend=selectedFiles.slice();
 
  welcome.style.display="none";
- addMessage(message,"user");
+
+ addMessage(
+  message||"Kérlek, vizsgáld meg a csatolt fájlokat!",
+  "user",
+  filesToSend
+ );
+
  input.value="";
  busy=true;
  send.disabled=true;
+ attach.disabled=true;
  typing.style.display="block";
- status.textContent="● Gondolkodik...";
+ status.textContent="● Feldolgozás...";
 
  try{
-  const answer=await askAI(message);
+  const attachments=[];
+
+  for(const item of filesToSend){
+   attachments.push({
+    name:item.name,
+    type:item.type,
+    size:item.size,
+    data:await readFile(item.file)
+   });
+  }
+
+  const prompt=message||
+   "Kérlek, vizsgáld meg a csatolt fájlokat!";
+
+  const answer=await askAI(prompt,attachments);
+
   addMessage(answer,"ai");
 
   history.push(
-   {role:"user",content:message},
+   {
+    role:"user",
+    content:prompt+
+     (filesToSend.length
+      ? "\nCsatolt fájlok: "+
+       filesToSend.map(f=>f.name).join(", ")
+      : "")
+   },
    {role:"assistant",content:answer}
   );
 
   if(history.length>20)history=history.slice(-20);
 
+  selectedFiles=[];
+  renderFiles();
+
   status.textContent="● Online";
+
  }catch(error){
   addMessage("Hiba: "+error.message,"error");
   status.textContent="● Kapcsolati hiba";
  }finally{
   busy=false;
   send.disabled=false;
+  attach.disabled=false;
   typing.style.display="none";
   input.focus();
  }
@@ -183,5 +455,6 @@ input.addEventListener("keydown",event=>{
  }
 });
 </script>
+
 </body>
 </html>
