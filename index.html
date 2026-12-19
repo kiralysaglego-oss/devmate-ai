@@ -3,20 +3,30 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <title>DevMate AI</title>
+
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="DevMate AI – A te intelligens digitális segítőd.">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;background:#0b1020;color:#f5f7ff;
  font-family:Arial,sans-serif;min-height:100vh;
- display:flex;flex-direction:column
+ display:flex;flex-direction:column;
+ padding-bottom:env(safe-area-inset-bottom)
 }
 header{
  padding:17px 20px;background:#121a2d;
  border-bottom:1px solid #293550;
- display:flex;align-items:center;gap:12px
+ display:flex;align-items:center;gap:12px;
+ padding-top:max(17px,env(safe-area-inset-top))
 }
 .logo{
  width:42px;height:42px;border-radius:13px;
@@ -396,6 +406,19 @@ input.addEventListener("keydown",event=>{
   sendMessage();
  }
 });
+
+// DevMate AI alkalmazás telepítési támogatása
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .then(()=>{
+    console.log("DevMate AI alkalmazás készen áll.");
+   })
+   .catch(error=>{
+    console.error("Service Worker hiba:",error);
+   });
+ });
+}
 </script>
 </body>
 </html>
