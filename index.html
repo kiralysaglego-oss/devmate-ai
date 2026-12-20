@@ -134,7 +134,7 @@ if(!window.supabase){
  throw new Error("Supabase SDK nem töltődött be.");
 }
 
-/* MUNKAMENET ÉS OAUTH BEÁLLÍTÁSOK */
+/* SUPABASE KLIENS */
 const supabaseClient=window.supabase.createClient(
  SUPABASE_URL,
  SUPABASE_KEY,
@@ -142,7 +142,7 @@ const supabaseClient=window.supabase.createClient(
   auth:{
    persistSession:true,
    autoRefreshToken:true,
-   detectSessionInUrl:true,
+   detectSessionInUrl:false,
    flowType:"pkce",
    storage:window.localStorage
   }
@@ -160,50 +160,63 @@ function showSession(session){
  }
 }
 
+/* GOOGLE VISSZATÉRÉS KÉZI FELDOLGOZÁSA */
 async function initializeAuth(){
  showMessage("Bejelentkezés ellenőrzése...",false);
 
  try{
+  const params=new URLSearchParams(window.location.search);
+  const code=params.get("code");
+  const oauthError=params.get("error_description")||params.get("error");
+
+  if(oauthError){
+   throw new Error("Google-belépési hiba: "+oauthError);
+  }
+
+  if(code){
+   showMessage("Google-bejelentkezés befejezése...",false);
+
+   const {data,error}=await supabaseClient.auth.exchangeCodeForSession(code);
+
+   if(error)throw error;
+
+   if(!data.session){
+    throw new Error("A Google visszatért, de a Supabase nem adott munkamenetet.");
+   }
+
+   window.history.replaceState({},document.title,window.location.pathname);
+
+   showSession(data.session);
+   showMessage("Sikeres Google-bejelentkezés!",false);
+   return;
+  }
+
   const {data,error}=await supabaseClient.auth.getSession();
 
   if(error)throw error;
 
   if(data.session){
    showSession(data.session);
-   showMessage("");
+   showMessage("Már be vagy jelentkezve.",false);
   }else{
    showSession(null);
-
-   const params=new URLSearchParams(window.location.search);
-   const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
-
-   const oauthError=
-    params.get("error_description")||
-    params.get("error")||
-    hashParams.get("error_description")||
-    hashParams.get("error");
-
-   if(oauthError){
-    showMessage("Google-belépési hiba: "+oauthError);
-   }else if(params.has("code")){
-    showMessage("A Google-visszatérés megtörtént, de a munkamenet nem jött létre. Próbáld újra, és ellenőrizzük a hibát.");
-   }else{
-    showMessage("Jelentkezz be vagy hozz létre fiókot!",false);
-   }
+   showMessage("Jelentkezz be vagy hozz létre fiókot!",false);
   }
+
  }catch(error){
   showSession(null);
-  showMessage("Bejelentkezési ellenőrzési hiba: "+error.message);
+  showMessage("Bejelentkezési hiba: "+(error.message||String(error)));
+  console.error("Supabase bejelentkezési hiba:",error);
  }
 }
 
-/* FIGYELJÜK A SUPABASE BEJELENTKEZÉSI ESEMÉNYEIT */
+/* SUPABASE ESEMÉNYEK */
 supabaseClient.auth.onAuthStateChange((event,session)=>{
  console.log("Supabase auth esemény:",event);
 
  if(session){
   showSession(session);
-  showMessage("");
+  showMessage("Sikeres bejelentkezés!",false);
  }else if(event==="SIGNED_OUT"){
   showSession(null);
  }
@@ -224,10 +237,7 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
  showMessage("Bejelentkezés folyamatban...",false);
 
  try{
-  const {data,error}=await supabaseClient.auth.signInWithPassword({
-   email,
-   password
-  });
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
 
   if(error)throw error;
 
@@ -260,10 +270,7 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
  showMessage("Regisztráció folyamatban...",false);
 
  try{
-  const {data,error}=await supabaseClient.auth.signUp({
-   email,
-   password
-  });
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
 
   if(error)throw error;
 
@@ -327,7 +334,7 @@ document.getElementById("logout").addEventListener("click",async()=>{
  }
 });
 
-/* BEJELENTKEZÉS ELLENŐRZÉSE INDULÁSKOR */
+/* BEJELENTKEZÉS ELLENŐRZÉSE */
 initializeAuth();
 
 /* DEV MATE AI CHAT */
@@ -593,7 +600,7 @@ input.addEventListener("keydown",event=>{
  }
 });
 
-/* A régi service worker eltávolítása a teszt idejére */
+/* RÉGI SERVICE WORKER ELTÁVOLÍTÁSA */
 if("serviceWorker" in navigator){
  window.addEventListener("load",async()=>{
   try{
@@ -601,7 +608,7 @@ if("serviceWorker" in navigator){
    for(const registration of registrations){
     await registration.unregister();
    }
-   console.log("Régi service worker eltávolítva a teszt idejére.");
+   console.log("Régi service worker eltávolítva.");
   }catch(error){
    console.log("Service worker ellenőrzés:",error);
   }
