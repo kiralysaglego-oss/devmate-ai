@@ -10,7 +10,6 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -45,7 +44,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .remove-file{background:#873f58;width:25px;height:25px;border-radius:7px;font-size:15px;padding:0}
 .attachment-info{color:#9daac5;font-size:11px;padding-left:4px}
 .chat-file{font-size:12px;margin-top:7px;opacity:.9}
-
 #authScreen{position:fixed;inset:0;background:#0b1020;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
 .auth-card{width:100%;max-width:390px;background:#121a2d;border:1px solid #34415d;border-radius:22px;padding:25px;box-shadow:0 15px 50px #0006}
 .auth-card h2{text-align:center;margin:0 0 8px}
@@ -53,7 +51,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .auth-card input{width:100%;padding:14px;margin:7px 0;background:#0b1020;border:1px solid #34415d;border-radius:11px;color:white;font-size:15px}
 .auth-card button{width:100%;margin-top:10px;padding:14px;font-weight:bold}
 .auth-card .google{background:#263451}
-#authMessage{min-height:20px;color:#ffb4b4;font-size:13px;text-align:center;margin-top:12px}
+#authMessage{min-height:20px;color:#ffb4b4;font-size:13px;text-align:center;margin-top:12px;overflow-wrap:anywhere}
 #userBar{display:none;padding:8px 14px;text-align:right;color:#aab5ca;font-size:12px}
 #logout{padding:7px 12px;margin-left:8px;background:#873f58}
 </style>
@@ -115,19 +113,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <script>
 "use strict";
 
+/* SUPABASE BEÁLLÍTÁSOK */
 const SUPABASE_URL="https://pesfmyehbcwfiayqdlva.supabase.co";
 const SUPABASE_KEY="sb_publishable_xcU7svnEhOM56fz1T6inXw_KPbfEaMU";
 
 const authScreen=document.getElementById("authScreen");
 const authMessage=document.getElementById("authMessage");
-
-if(!window.supabase){
- authMessage.textContent="A bejelentkezési szolgáltatás nem töltődött be. Frissítsd az oldalt!";
- throw new Error("Supabase SDK nem töltődött be.");
-}
-
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
 const emailInput=document.getElementById("email");
 const passwordInput=document.getElementById("password");
 const userBar=document.getElementById("userBar");
@@ -138,7 +129,27 @@ function showMessage(message,isError=true){
  authMessage.style.color=isError?"#ffb4b4":"#69dda0";
 }
 
-async function showSession(session){
+if(!window.supabase){
+ showMessage("A bejelentkezési szolgáltatás nem töltődött be. Frissítsd az oldalt!");
+ throw new Error("Supabase SDK nem töltődött be.");
+}
+
+/* MUNKAMENET ÉS OAUTH BEÁLLÍTÁSOK */
+const supabaseClient=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true,
+   flowType:"pkce",
+   storage:window.localStorage
+  }
+ }
+);
+
+function showSession(session){
  if(session){
   authScreen.style.display="none";
   userBar.style.display="block";
@@ -149,16 +160,56 @@ async function showSession(session){
  }
 }
 
-async function checkSession(){
+async function initializeAuth(){
+ showMessage("Bejelentkezés ellenőrzése...",false);
+
  try{
   const {data,error}=await supabaseClient.auth.getSession();
+
   if(error)throw error;
-  await showSession(data.session);
+
+  if(data.session){
+   showSession(data.session);
+   showMessage("");
+  }else{
+   showSession(null);
+
+   const params=new URLSearchParams(window.location.search);
+   const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
+
+   const oauthError=
+    params.get("error_description")||
+    params.get("error")||
+    hashParams.get("error_description")||
+    hashParams.get("error");
+
+   if(oauthError){
+    showMessage("Google-belépési hiba: "+oauthError);
+   }else if(params.has("code")){
+    showMessage("A Google-visszatérés megtörtént, de a munkamenet nem jött létre. Próbáld újra, és ellenőrizzük a hibát.");
+   }else{
+    showMessage("Jelentkezz be vagy hozz létre fiókot!",false);
+   }
+  }
  }catch(error){
-  showMessage("Hiba: "+error.message);
+  showSession(null);
+  showMessage("Bejelentkezési ellenőrzési hiba: "+error.message);
  }
 }
 
+/* FIGYELJÜK A SUPABASE BEJELENTKEZÉSI ESEMÉNYEIT */
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ console.log("Supabase auth esemény:",event);
+
+ if(session){
+  showSession(session);
+  showMessage("");
+ }else if(event==="SIGNED_OUT"){
+  showSession(null);
+ }
+});
+
+/* E-MAIL + JELSZÓ BEJELENTKEZÉS */
 document.getElementById("loginBtn").addEventListener("click",async()=>{
  const email=emailInput.value.trim();
  const password=passwordInput.value;
@@ -173,8 +224,14 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
  showMessage("Bejelentkezés folyamatban...",false);
 
  try{
-  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  const {data,error}=await supabaseClient.auth.signInWithPassword({
+   email,
+   password
+  });
+
   if(error)throw error;
+
+  showSession(data.session);
   showMessage("Sikeres bejelentkezés!",false);
  }catch(error){
   showMessage("Bejelentkezési hiba: "+error.message);
@@ -183,6 +240,7 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
  }
 });
 
+/* REGISZTRÁCIÓ */
 document.getElementById("signupBtn").addEventListener("click",async()=>{
  const email=emailInput.value.trim();
  const password=passwordInput.value;
@@ -202,10 +260,15 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
  showMessage("Regisztráció folyamatban...",false);
 
  try{
-  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  const {data,error}=await supabaseClient.auth.signUp({
+   email,
+   password
+  });
+
   if(error)throw error;
 
   if(data.session){
+   showSession(data.session);
    showMessage("Sikeres regisztráció!",false);
   }else{
    showMessage("Ellenőrizd az e-mail-fiókodat a megerősítéshez!",false);
@@ -217,40 +280,57 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
  }
 });
 
+/* GOOGLE-BEJELENTKEZÉS */
 document.getElementById("googleBtn").addEventListener("click",async()=>{
  const button=document.getElementById("googleBtn");
  button.disabled=true;
  showMessage("Google-bejelentkezés indítása...",false);
 
  try{
-  const {error}=await supabaseClient.auth.signInWithOAuth({
+  const redirectUrl=window.location.origin+window.location.pathname;
+
+  const {data,error}=await supabaseClient.auth.signInWithOAuth({
    provider:"google",
    options:{
-    redirectTo:window.location.origin+window.location.pathname
+    redirectTo:redirectUrl,
+    queryParams:{
+     access_type:"offline",
+     prompt:"select_account"
+    }
    }
   });
+
   if(error)throw error;
+
+  if(!data.url){
+   throw new Error("A Supabase nem adott vissza Google-bejelentkezési címet.");
+  }
+
+  showMessage("Átirányítás a Google-bejelentkezéshez...",false);
+
  }catch(error){
   showMessage("Google-bejelentkezési hiba: "+error.message);
   button.disabled=false;
  }
 });
 
+/* KIJELENTKEZÉS */
 document.getElementById("logout").addEventListener("click",async()=>{
  try{
   const {error}=await supabaseClient.auth.signOut();
   if(error)throw error;
+
+  showSession(null);
+  showMessage("Sikeresen kijelentkeztél.",false);
  }catch(error){
-  alert("Kijelentkezési hiba: "+error.message);
+  showMessage("Kijelentkezési hiba: "+error.message);
  }
 });
 
-supabaseClient.auth.onAuthStateChange((_event,session)=>{
- showSession(session);
-});
+/* BEJELENTKEZÉS ELLENŐRZÉSE INDULÁSKOR */
+initializeAuth();
 
-checkSession();
-
+/* DEV MATE AI CHAT */
 const API_URL="https://noisy-dawn-a2b0.jarokrisztofer.workers.dev/api/chat";
 const chat=document.getElementById("chat");
 const input=document.getElementById("input");
@@ -274,6 +354,7 @@ const MAX_TOTAL_SIZE=20*1024*1024;
 function addMessage(text,type,files=[]){
  const div=document.createElement("div");
  div.className="message "+type;
+
  const textDiv=document.createElement("div");
  textDiv.textContent=text;
  div.appendChild(textDiv);
@@ -281,13 +362,16 @@ function addMessage(text,type,files=[]){
  if(files.length){
   const fileDiv=document.createElement("div");
   fileDiv.className="chat-file";
+
   files.forEach(file=>{
    const item=document.createElement("div");
    item.textContent="📎 "+file.name;
    fileDiv.appendChild(item);
   });
+
   div.appendChild(fileDiv);
  }
+
  chat.appendChild(div);
  window.scrollTo(0,document.body.scrollHeight);
 }
@@ -300,6 +384,7 @@ function formatSize(bytes){
 
 function renderFiles(){
  attachmentsBox.innerHTML="";
+
  if(!selectedFiles.length){
   attachmentsBox.style.display="none";
   fileInfo.textContent="";
@@ -311,6 +396,7 @@ function renderFiles(){
 
  selectedFiles.forEach((item,index)=>{
   total+=item.size;
+
   const chip=document.createElement("div");
   chip.className="file-chip";
 
@@ -333,11 +419,13 @@ function renderFiles(){
   remove.type="button";
   remove.className="remove-file";
   remove.textContent="×";
+
   remove.addEventListener("click",()=>{
    if(item.preview)URL.revokeObjectURL(item.preview);
    selectedFiles.splice(index,1);
    renderFiles();
   });
+
   chip.appendChild(remove);
   attachmentsBox.appendChild(chip);
  });
@@ -357,12 +445,14 @@ fileInput.addEventListener("change",()=>{
    alert("Legfeljebb 5 fájlt csatolhatsz egyszerre.");
    break;
   }
+
   if(file.size>MAX_FILE_SIZE){
    alert(file.name+" túl nagy. A maximális méret 10 MB.");
    continue;
   }
 
   const total=selectedFiles.reduce((sum,item)=>sum+item.size,0);
+
   if(total+file.size>MAX_TOTAL_SIZE){
    alert("Az összes csatolmány legfeljebb 20 MB lehet.");
    break;
@@ -396,10 +486,15 @@ async function askAI(message,files){
  const response=await fetch(API_URL,{
   method:"POST",
   headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({message,history,attachments:files})
+  body:JSON.stringify({
+   message,
+   history,
+   attachments:files
+  })
  });
 
  let data;
+
  try{
   data=await response.json();
  }catch{
@@ -498,11 +593,18 @@ input.addEventListener("keydown",event=>{
  }
 });
 
+/* A régi service worker eltávolítása a teszt idejére */
 if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./service-worker.js")
-   .then(()=>console.log("DevMate AI alkalmazás készen áll."))
-   .catch(error=>console.error("Service Worker hiba:",error));
+ window.addEventListener("load",async()=>{
+  try{
+   const registrations=await navigator.serviceWorker.getRegistrations();
+   for(const registration of registrations){
+    await registration.unregister();
+   }
+   console.log("Régi service worker eltávolítva a teszt idejére.");
+  }catch(error){
+   console.log("Service worker ellenőrzés:",error);
+  }
  });
 }
 </script>
