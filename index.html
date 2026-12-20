@@ -14,46 +14,337 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-header{padding:17px 20px;background:#121a2d;border-bottom:1px solid #293550;display:flex;align-items:center;gap:12px;padding-top:max(17px,env(safe-area-inset-top))}
-.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#6575ff,#9a58e9);display:grid;place-items:center;font-size:23px;font-weight:bold}
+
+body{
+ margin:0;
+ background:#0b1020;
+ color:#f5f7ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ display:flex;
+ flex-direction:column;
+ padding-bottom:env(safe-area-inset-bottom)
+}
+
+header{
+ padding:17px 20px;
+ padding-top:max(17px,env(safe-area-inset-top));
+ background:#121a2d;
+ border-bottom:1px solid #293550;
+ display:flex;
+ align-items:center;
+ gap:12px
+}
+
+.logo{
+ width:42px;
+ height:42px;
+ border-radius:13px;
+ background:linear-gradient(135deg,#6575ff,#9a58e9);
+ display:grid;
+ place-items:center;
+ font-size:23px;
+ font-weight:bold;
+ flex-shrink:0
+}
+
 h1{font-size:19px;margin:0}
 .sub{font-size:12px;color:#9daac5;margin-top:4px}
-#status{margin-left:auto;font-size:12px;color:#69dda0}
-main{width:100%;max-width:850px;margin:auto;padding:20px 14px;flex:1;display:flex;flex-direction:column;gap:15px}
-.welcome{text-align:center;margin:auto;padding:25px 10px}
+
+#status{
+ margin-left:auto;
+ font-size:12px;
+ color:#69dda0
+}
+
+#userBar{
+ display:none;
+ align-items:center;
+ gap:12px;
+ padding:12px 15px;
+ background:#121a2d;
+ border-bottom:1px solid #293550
+}
+
+#profileImage{
+ width:45px;
+ height:45px;
+ border-radius:50%;
+ object-fit:cover;
+ border:2px solid #6575ff;
+ background:#263451;
+ flex-shrink:0
+}
+
+#profileInfo{
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+ flex:1;
+ min-width:0
+}
+
+#profileName{
+ font-size:14px;
+ font-weight:bold;
+ color:#fff;
+ overflow-wrap:anywhere
+}
+
+#userEmail{
+ font-size:12px;
+ color:#9daac5;
+ overflow-wrap:anywhere
+}
+
+#logout{
+ padding:9px 13px;
+ background:#873f58;
+ flex-shrink:0
+}
+
+main{
+ width:100%;
+ max-width:850px;
+ margin:auto;
+ padding:20px 14px;
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ gap:15px
+}
+
+.welcome{
+ text-align:center;
+ margin:auto;
+ padding:25px 10px
+}
+
 .welcome h2{font-size:27px}
 .welcome p{color:#aab5ca}
-.message{max-width:90%;padding:14px 16px;border-radius:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{align-self:flex-end;background:#5968f5}
-.ai{align-self:flex-start;background:#19243a;border:1px solid #30405f}
-.error{align-self:center;color:#ff9999;font-size:13px}
-#typing{display:none;text-align:center;color:#aab5ca;font-size:13px;padding:8px}
-footer{width:100%;max-width:850px;margin:auto;padding:10px 14px 22px;display:flex;flex-direction:column;gap:9px}
-.input-row{display:flex;gap:9px;align-items:flex-end}
-textarea{flex:1;resize:none;min-height:50px;max-height:130px;border-radius:15px;border:1px solid #34415d;background:#172137;color:white;padding:14px;font:inherit;outline:none}
-button{border:0;border-radius:12px;background:#5968f5;color:white;cursor:pointer;padding:12px;font-size:14px}
-button:disabled{opacity:.5;cursor:not-allowed}
-#send{width:54px;height:50px;font-size:22px;flex-shrink:0}
-#attach{width:50px;height:50px;font-size:25px;background:#263451;flex-shrink:0;padding:0}
+
+.message{
+ max-width:90%;
+ padding:14px 16px;
+ border-radius:17px;
+ line-height:1.55;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere
+}
+
+.user{
+ align-self:flex-end;
+ background:#5968f5
+}
+
+.ai{
+ align-self:flex-start;
+ background:#19243a;
+ border:1px solid #30405f
+}
+
+.error{
+ align-self:center;
+ color:#ff9999;
+ font-size:13px
+}
+
+#typing{
+ display:none;
+ text-align:center;
+ color:#aab5ca;
+ font-size:13px;
+ padding:8px
+}
+
+footer{
+ width:100%;
+ max-width:850px;
+ margin:auto;
+ padding:10px 14px 22px;
+ display:flex;
+ flex-direction:column;
+ gap:9px
+}
+
+.input-row{
+ display:flex;
+ gap:9px;
+ align-items:flex-end
+}
+
+textarea{
+ flex:1;
+ resize:none;
+ min-height:50px;
+ max-height:130px;
+ border-radius:15px;
+ border:1px solid #34415d;
+ background:#172137;
+ color:white;
+ padding:14px;
+ font:inherit;
+ outline:none
+}
+
+button{
+ border:0;
+ border-radius:12px;
+ background:#5968f5;
+ color:white;
+ cursor:pointer;
+ padding:12px;
+ font-size:14px
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed
+}
+
+#send{
+ width:54px;
+ height:50px;
+ font-size:22px;
+ flex-shrink:0
+}
+
+#attach{
+ width:50px;
+ height:50px;
+ font-size:25px;
+ background:#263451;
+ flex-shrink:0;
+ padding:0
+}
+
 #fileInput{display:none}
-#attachments{display:none;flex-wrap:wrap;gap:8px;padding:4px 2px}
-.file-chip{display:flex;align-items:center;gap:8px;background:#19243a;border:1px solid #34415d;border-radius:12px;padding:7px 10px;max-width:100%;font-size:12px}
-.file-chip img{width:35px;height:35px;object-fit:cover;border-radius:6px}
-.file-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.remove-file{background:#873f58;width:25px;height:25px;border-radius:7px;font-size:15px;padding:0}
-.attachment-info{color:#9daac5;font-size:11px;padding-left:4px}
-.chat-file{font-size:12px;margin-top:7px;opacity:.9}
-#authScreen{position:fixed;inset:0;background:#0b1020;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
-.auth-card{width:100%;max-width:390px;background:#121a2d;border:1px solid #34415d;border-radius:22px;padding:25px;box-shadow:0 15px 50px #0006}
-.auth-card h2{text-align:center;margin:0 0 8px}
-.auth-card p{text-align:center;color:#9daac5;font-size:13px;line-height:1.5}
-.auth-card input{width:100%;padding:14px;margin:7px 0;background:#0b1020;border:1px solid #34415d;border-radius:11px;color:white;font-size:15px}
-.auth-card button{width:100%;margin-top:10px;padding:14px;font-weight:bold}
+
+#attachments{
+ display:none;
+ flex-wrap:wrap;
+ gap:8px;
+ padding:4px 2px
+}
+
+.file-chip{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ background:#19243a;
+ border:1px solid #34415d;
+ border-radius:12px;
+ padding:7px 10px;
+ max-width:100%;
+ font-size:12px
+}
+
+.file-chip img{
+ width:35px;
+ height:35px;
+ object-fit:cover;
+ border-radius:6px
+}
+
+.file-name{
+ max-width:150px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap
+}
+
+.remove-file{
+ background:#873f58;
+ width:25px;
+ height:25px;
+ border-radius:7px;
+ font-size:15px;
+ padding:0
+}
+
+.attachment-info{
+ color:#9daac5;
+ font-size:11px;
+ padding-left:4px
+}
+
+.chat-file{
+ font-size:12px;
+ margin-top:7px;
+ opacity:.9
+}
+
+#authScreen{
+ position:fixed;
+ inset:0;
+ background:#0b1020;
+ z-index:10;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ overflow:auto
+}
+
+.auth-card{
+ width:100%;
+ max-width:390px;
+ background:#121a2d;
+ border:1px solid #34415d;
+ border-radius:22px;
+ padding:25px;
+ box-shadow:0 15px 50px #0006
+}
+
+.auth-card h2{
+ text-align:center;
+ margin:0 0 8px
+}
+
+.auth-card p{
+ text-align:center;
+ color:#9daac5;
+ font-size:13px;
+ line-height:1.5
+}
+
+.auth-card input{
+ width:100%;
+ padding:14px;
+ margin:7px 0;
+ background:#0b1020;
+ border:1px solid #34415d;
+ border-radius:11px;
+ color:white;
+ font-size:15px
+}
+
+.auth-card button{
+ width:100%;
+ margin-top:10px;
+ padding:14px;
+ font-weight:bold
+}
+
 .auth-card .google{background:#263451}
-#authMessage{min-height:20px;color:#ffb4b4;font-size:13px;text-align:center;margin-top:12px;overflow-wrap:anywhere}
-#userBar{display:none;padding:8px 14px;text-align:right;color:#aab5ca;font-size:12px}
-#logout{padding:7px 12px;margin-left:8px;background:#873f58}
+
+#authMessage{
+ min-height:20px;
+ color:#ffb4b4;
+ font-size:13px;
+ text-align:center;
+ margin-top:12px;
+ overflow-wrap:anywhere
+}
+
+@media(max-width:420px){
+ header{padding-left:13px;padding-right:13px}
+ #userBar{gap:9px;padding:10px}
+ #profileImage{width:40px;height:40px}
+ #logout{padding:9px;font-size:12px}
+ #profileName{font-size:13px}
+ #userEmail{font-size:11px}
+}
 </style>
 </head>
 
@@ -86,7 +377,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </header>
 
 <div id="userBar">
- <span id="userEmail"></span>
+ <img
+  id="profileImage"
+  src="https://www.gravatar.com/avatar/?d=mp"
+  alt="Profilkép"
+ >
+ <div id="profileInfo">
+  <span id="profileName">Felhasználó</span>
+  <span id="userEmail"></span>
+ </div>
  <button id="logout" type="button">Kilépés</button>
 </div>
 
@@ -102,10 +401,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <footer>
  <div id="attachments"></div>
  <div class="attachment-info" id="fileInfo"></div>
+
  <div class="input-row">
   <button id="attach" type="button" aria-label="Fájl csatolása">＋</button>
-  <input type="file" id="fileInput" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.csv,.json,.js,.html,.css">
-  <textarea id="input" placeholder="Írj a DevMate-nak..." rows="1"></textarea>
+
+  <input
+   type="file"
+   id="fileInput"
+   multiple
+   accept="image/*,video/*,.pdf,.doc,.docx,.txt,.csv,.json,.js,.html,.css"
+  >
+
+  <textarea
+   id="input"
+   placeholder="Írj a DevMate-nak..."
+   rows="1"
+  ></textarea>
+
   <button id="send" type="button" aria-label="Küldés">➤</button>
  </div>
 </footer>
@@ -117,18 +429,29 @@ button:disabled{opacity:.5;cursor:not-allowed}
 const SUPABASE_URL="https://pesfmyehbcwfiayqdlva.supabase.co";
 const SUPABASE_KEY="sb_publishable_wCQsKsctSW2LVMsZ-z1rcw_88WumTnT";
 
+/* HTML ELEMEK */
 const authScreen=document.getElementById("authScreen");
 const authMessage=document.getElementById("authMessage");
 const emailInput=document.getElementById("email");
 const passwordInput=document.getElementById("password");
 const userBar=document.getElementById("userBar");
 const userEmail=document.getElementById("userEmail");
+const profileName=document.getElementById("profileName");
+const profileImage=document.getElementById("profileImage");
 
 function showMessage(message,isError=true){
  authMessage.textContent=message;
  authMessage.style.color=isError?"#ffb4b4":"#69dda0";
 }
 
+/* ALAPÉRTELMEZETT PROFILKÉP */
+const DEFAULT_AVATAR="https://www.gravatar.com/avatar/?d=mp";
+
+profileImage.addEventListener("error",()=>{
+ profileImage.src=DEFAULT_AVATAR;
+});
+
+/* SUPABASE ELLENŐRZÉS */
 if(!window.supabase){
  showMessage("A bejelentkezési szolgáltatás nem töltődött be. Frissítsd az oldalt!");
  throw new Error("Supabase SDK nem töltődött be.");
@@ -149,14 +472,39 @@ const supabaseClient=window.supabase.createClient(
  }
 );
 
+/* PROFIL ÉS MUNKAMENET */
 function showSession(session){
  if(session){
   authScreen.style.display="none";
-  userBar.style.display="block";
-  userEmail.textContent=session.user.email||"Bejelentkezett felhasználó";
+  userBar.style.display="flex";
+
+  const user=session.user;
+  const metadata=user.user_metadata||{};
+
+  const name=
+   metadata.full_name||
+   metadata.name||
+   metadata.user_name||
+   user.email||
+   "Felhasználó";
+
+  const avatar=
+   metadata.avatar_url||
+   metadata.picture||
+   metadata.photo_url||
+   DEFAULT_AVATAR;
+
+  profileName.textContent=name;
+  userEmail.textContent=user.email||"";
+  profileImage.src=avatar;
+
  }else{
   authScreen.style.display="flex";
   userBar.style.display="none";
+
+  profileName.textContent="Felhasználó";
+  userEmail.textContent="";
+  profileImage.src=DEFAULT_AVATAR;
  }
 }
 
@@ -216,7 +564,6 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 
  if(session){
   showSession(session);
-  showMessage("Sikeres bejelentkezés!",false);
  }else if(event==="SIGNED_OUT"){
   showSession(null);
  }
@@ -237,12 +584,16 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
  showMessage("Bejelentkezés folyamatban...",false);
 
  try{
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  const {data,error}=await supabaseClient.auth.signInWithPassword({
+   email,
+   password
+  });
 
   if(error)throw error;
 
   showSession(data.session);
   showMessage("Sikeres bejelentkezés!",false);
+
  }catch(error){
   showMessage("Bejelentkezési hiba: "+error.message);
  }finally{
@@ -270,7 +621,10 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
  showMessage("Regisztráció folyamatban...",false);
 
  try{
-  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  const {data,error}=await supabaseClient.auth.signUp({
+   email,
+   password
+  });
 
   if(error)throw error;
 
@@ -280,6 +634,7 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
   }else{
    showMessage("Ellenőrizd az e-mail-fiókodat a megerősítéshez!",false);
   }
+
  }catch(error){
   showMessage("Regisztrációs hiba: "+error.message);
  }finally{
@@ -325,10 +680,12 @@ document.getElementById("googleBtn").addEventListener("click",async()=>{
 document.getElementById("logout").addEventListener("click",async()=>{
  try{
   const {error}=await supabaseClient.auth.signOut();
+
   if(error)throw error;
 
   showSession(null);
   showMessage("Sikeresen kijelentkeztél.",false);
+
  }catch(error){
   showMessage("Kijelentkezési hiba: "+error.message);
  }
@@ -339,6 +696,7 @@ initializeAuth();
 
 /* DEV MATE AI CHAT */
 const API_URL="https://noisy-dawn-a2b0.jarokrisztofer.workers.dev/api/chat";
+
 const chat=document.getElementById("chat");
 const input=document.getElementById("input");
 const send=document.getElementById("send");
@@ -358,6 +716,7 @@ const MAX_FILES=5;
 const MAX_FILE_SIZE=10*1024*1024;
 const MAX_TOTAL_SIZE=20*1024*1024;
 
+/* ÜZENET MEGJELENÍTÉSE */
 function addMessage(text,type,files=[]){
  const div=document.createElement("div");
  div.className="message "+type;
@@ -383,12 +742,14 @@ function addMessage(text,type,files=[]){
  window.scrollTo(0,document.body.scrollHeight);
 }
 
+/* FÁJLMÉRET */
 function formatSize(bytes){
  return bytes<1024*1024
   ?Math.round(bytes/1024)+" KB"
   :(bytes/1024/1024).toFixed(1)+" MB";
 }
 
+/* CSATOLMÁNYOK MEGJELENÍTÉSE */
 function renderFiles(){
  attachmentsBox.innerHTML="";
 
@@ -440,6 +801,7 @@ function renderFiles(){
  fileInfo.textContent=selectedFiles.length+" fájl · "+formatSize(total)+" / 20 MB";
 }
 
+/* FÁJLCSATOLÁS */
 attach.addEventListener("click",()=>{
  if(!busy)fileInput.click();
 });
@@ -480,15 +842,19 @@ fileInput.addEventListener("change",()=>{
  renderFiles();
 });
 
+/* FÁJL BEOLVASÁSA */
 function readFile(file){
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
+
   reader.onload=()=>resolve(reader.result);
   reader.onerror=()=>reject(new Error("Nem sikerült beolvasni: "+file.name));
+
   reader.readAsDataURL(file);
  });
 }
 
+/* AI KÉRÉS */
 async function askAI(message,files){
  const response=await fetch(API_URL,{
   method:"POST",
@@ -525,6 +891,7 @@ async function askAI(message,files){
  return answer.trim();
 }
 
+/* ÜZENET KÜLDÉSE */
 async function sendMessage(){
  const message=input.value.trim();
 
@@ -533,7 +900,12 @@ async function sendMessage(){
  const filesToSend=selectedFiles.slice();
 
  welcome.style.display="none";
- addMessage(message||"Kérlek, vizsgáld meg a csatolt fájlokat!","user",filesToSend);
+
+ addMessage(
+  message||"Kérlek, vizsgáld meg a csatolt fájlokat!",
+  "user",
+  filesToSend
+ );
 
  input.value="";
  busy=true;
@@ -566,7 +938,10 @@ async function sendMessage(){
      ?"\nCsatolt fájlok: "+filesToSend.map(f=>f.name).join(", ")
      :"")
    },
-   {role:"assistant",content:answer}
+   {
+    role:"assistant",
+    content:answer
+   }
   );
 
   if(history.length>20)history=history.slice(-20);
@@ -582,6 +957,7 @@ async function sendMessage(){
  }catch(error){
   addMessage("Hiba: "+error.message,"error");
   status.textContent="● Kapcsolati hiba";
+
  }finally{
   busy=false;
   send.disabled=false;
@@ -591,8 +967,10 @@ async function sendMessage(){
  }
 }
 
+/* KÜLDÉS GOMB */
 send.addEventListener("click",sendMessage);
 
+/* ENTER KÜLDÉS */
 input.addEventListener("keydown",event=>{
  if(event.key==="Enter"&&!event.shiftKey){
   event.preventDefault();
@@ -604,16 +982,4 @@ input.addEventListener("keydown",event=>{
 if("serviceWorker" in navigator){
  window.addEventListener("load",async()=>{
   try{
-   const registrations=await navigator.serviceWorker.getRegistrations();
-   for(const registration of registrations){
-    await registration.unregister();
-   }
-   console.log("Régi service worker eltávolítva.");
-  }catch(error){
-   console.log("Service worker ellenőrzés:",error);
-  }
- });
-}
-</script>
-</body>
-</html>
+   const registrations=await navi
