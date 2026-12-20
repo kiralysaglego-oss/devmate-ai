@@ -40,9 +40,7 @@ main{width:100%;max-width:850px;margin:auto;padding:18px;flex:1}
  background:#121a2d;border:1px solid #293550;
  border-radius:15px;padding:18px;margin-bottom:15px
 }
-input,textarea,button{
- font:inherit
-}
+input,textarea,button{font:inherit}
 input,textarea{
  width:100%;background:#0b1020;color:white;
  border:1px solid #35415c;border-radius:10px;
@@ -91,6 +89,41 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #fileList{font-size:12px;color:#aab7d0}
 #typing{display:none;color:#9daac5;font-size:13px}
 footer{text-align:center;color:#71809f;font-size:11px;padding:15px}
+
+/* PRO MEGJELENÉS */
+.pro-card{
+ background:linear-gradient(135deg,#252b55,#171d38);
+ border:1px solid #8275ff;
+ border-radius:16px;
+ padding:18px;
+ margin-bottom:15px
+}
+.pro-price{
+ font-size:28px;
+ font-weight:bold;
+ color:#c5baff;
+ margin:12px 0
+}
+.pro-badge{
+ display:inline-block;
+ background:#8275ff;
+ color:white;
+ padding:5px 10px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold
+}
+.pro-active{
+ color:#75e0a1;
+ font-weight:bold
+}
+.pro-note{
+ color:#9daac5;
+ font-size:12px;
+ line-height:1.5
+}
+#proStatus{margin-top:14px}
+
 @media(max-width:500px){
  main{padding:12px}
  .panel{padding:14px}
@@ -127,6 +160,27 @@ footer{text-align:center;color:#71809f;font-size:11px;padding:15px}
   <img id="profileImage" alt="Profilkép">
   <div id="userInfo"></div>
   <button id="logout" class="danger" type="button">Kilépés</button>
+ </section>
+
+ <!-- PRO ELŐFIZETÉS -->
+ <section class="pro-card">
+  <span class="pro-badge">DEV MATE PRO</span>
+  <h2>Válts PRO-ra!</h2>
+  <div class="pro-price">5 000 Ft / hó</div>
+  <p>Prémium élmény a DevMate AI-ban.</p>
+  <ul>
+   <li>PRO profiljelvény</li>
+   <li>Prémium felület</li>
+   <li>Fejlettebb funkciók bemutatója</li>
+   <li>Hosszabb beszélgetések tervezett támogatása</li>
+  </ul>
+  <p id="proStatus">Jelenleg: FREE csomag</p>
+  <button id="proActivate" type="button">PRO teszt aktiválása</button>
+  <button id="proDeactivate" class="secondary" type="button">PRO teszt kikapcsolása</button>
+  <p class="pro-note">
+   Tesztüzemmód: ez nem valódi előfizetés.
+   Nem történik fizetés vagy pénzlevonás.
+  </p>
  </section>
 
  <section class="panel">
@@ -177,11 +231,13 @@ const fileList = $("fileList");
 const typing = $("typing");
 const status = $("status");
 
+/* ÁLLAPOT */
 let supabaseClient = null;
 let currentUser = null;
 let busy = false;
 let selectedFiles = [];
 let history = [];
+let proTest = false;
 
 /* ÜZENET */
 function showAuthMessage(message){
@@ -196,6 +252,29 @@ function addMessage(text,type){
  div.scrollIntoView({behavior:"smooth",block:"end"});
 }
 
+/* PRO ÁLLAPOT */
+function updatePro(){
+ const activate = $("proActivate");
+ const deactivate = $("proDeactivate");
+ const proStatus = $("proStatus");
+
+ if(!currentUser){
+  proStatus.textContent = "Jelentkezz be a PRO teszteléséhez.";
+  activate.disabled = true;
+  deactivate.disabled = true;
+  return;
+ }
+
+ activate.disabled = proTest;
+ deactivate.disabled = !proTest;
+
+ if(proTest){
+  proStatus.innerHTML = '<span class="pro-active">✓ PRO TESZT AKTÍV</span>';
+ }else{
+  proStatus.textContent = "Jelenleg: FREE csomag";
+ }
+}
+
 /* PROFIL */
 function updateProfile(user){
  currentUser = user;
@@ -203,6 +282,8 @@ function updateProfile(user){
  if(!user){
   userBar.classList.add("hidden");
   authPanel.classList.remove("hidden");
+  proTest = false;
+  updatePro();
   return;
  }
 
@@ -213,9 +294,15 @@ function updateProfile(user){
                 metadata.photo_url || "";
 
  userInfo.textContent = name + " · " + (user.email || "");
+
+ if(proTest){
+  userInfo.textContent += " · PRO TESZT";
+ }
+
  profileImage.src = avatar || "https://www.gravatar.com/avatar/?d=mp";
  userBar.classList.remove("hidden");
  authPanel.classList.add("hidden");
+ updatePro();
 }
 
 /* AUTH INDÍTÁSA */
@@ -355,6 +442,22 @@ logout.addEventListener("click",async()=>{
 
  updateProfile(null);
  history = [];
+});
+
+/* PRO TESZT GOMBOK */
+$("proActivate").addEventListener("click",()=>{
+ if(!currentUser){
+  showAuthMessage("Először jelentkezz be!");
+  return;
+ }
+
+ proTest = true;
+ updateProfile(currentUser);
+});
+
+$("proDeactivate").addEventListener("click",()=>{
+ proTest = false;
+ updateProfile(currentUser);
 });
 
 /* FÁJLOK */
@@ -521,6 +624,7 @@ if("serviceWorker" in navigator){
 }
 
 /* INDÍTÁS */
+updatePro();
 initializeAuth();
 
 </script>
