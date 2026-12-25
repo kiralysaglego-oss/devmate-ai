@@ -4,93 +4,216 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DevMate AI</title>
+
+<title>ELUNEX AI</title>
 <meta name="theme-color" content="#0b1020">
-<meta name="description" content="DevMate AI – A te intelligens digitális segítőd.">
+<meta name="description" content="ELUNEX AI – Jaró Krisztofer saját intelligens AI-asszisztense.">
+
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#0b1020;color:#f5f7ff;
- font-family:Arial,sans-serif;min-height:100vh;
- display:flex;flex-direction:column;
+ margin:0;
+ background:#0b1020;
+ color:#f5f7ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ display:flex;
+ flex-direction:column;
  padding-bottom:env(safe-area-inset-bottom)
 }
+
 header{
  padding:17px 20px;
  padding-top:max(17px,env(safe-area-inset-top));
- background:#121a2d;border-bottom:1px solid #293550;
- display:flex;align-items:center;gap:12px
+ background:#121a2d;
+ border-bottom:1px solid #293550;
+ display:flex;
+ align-items:center;
+ gap:12px
 }
+
 .logo{
- width:42px;height:42px;border-radius:13px;
- background:linear-gradient(135deg,#6575ff,#9a58e9);
- display:grid;place-items:center;font-size:23px;
- font-weight:bold;flex-shrink:0
+ width:44px;
+ height:44px;
+ border-radius:14px;
+ background:linear-gradient(135deg,#6575ff,#a34ee8);
+ display:grid;
+ place-items:center;
+ font-size:25px;
+ font-weight:bold;
+ flex-shrink:0;
+ box-shadow:0 0 20px #6575ff55
 }
-h1{font-size:19px;margin:0}
+
+h1{font-size:20px;margin:0}
 .sub{font-size:12px;color:#9daac5;margin-top:4px}
 #status{margin-left:auto;font-size:12px;color:#75e0a1}
-main{width:100%;max-width:850px;margin:auto;padding:18px;flex:1}
+
+main{
+ width:100%;
+ max-width:850px;
+ margin:auto;
+ padding:18px;
+ flex:1
+}
+
 .panel{
- background:#121a2d;border:1px solid #293550;
- border-radius:15px;padding:18px;margin-bottom:15px
+ background:#121a2d;
+ border:1px solid #293550;
+ border-radius:16px;
+ padding:18px;
+ margin-bottom:15px
 }
+
 input,textarea,button{font:inherit}
+
 input,textarea{
- width:100%;background:#0b1020;color:white;
- border:1px solid #35415c;border-radius:10px;
- padding:13px;margin:6px 0;outline:none
+ width:100%;
+ background:#0b1020;
+ color:white;
+ border:1px solid #35415c;
+ border-radius:10px;
+ padding:13px;
+ margin:6px 0;
+ outline:none
 }
+
+input:focus,textarea:focus{
+ border-color:#7584ff
+}
+
 button{
- border:0;border-radius:10px;padding:12px 16px;
- background:#6575ff;color:white;font-weight:bold;
- cursor:pointer;margin:4px
+ border:0;
+ border-radius:10px;
+ padding:12px 16px;
+ background:#6575ff;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+ margin:4px
 }
-button:disabled{opacity:.5;cursor:not-allowed}
+
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed
+}
+
 .secondary{background:#293550}
 .danger{background:#a83d50}
 .hidden{display:none!important}
-#authMessage{color:#ff9b9b;font-size:13px;white-space:pre-wrap}
+
+#authMessage{
+ color:#ff9b9b;
+ font-size:13px;
+ white-space:pre-wrap;
+ margin-top:10px
+}
+
 #userBar{
- display:flex;align-items:center;gap:10px;
- padding:10px;background:#1a2540;border-radius:12px;
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:10px;
+ background:#1a2540;
+ border-radius:12px;
  margin-bottom:15px
 }
+
 #profileImage{
- width:38px;height:38px;border-radius:50%;
- object-fit:cover;background:#35415c
+ width:38px;
+ height:38px;
+ border-radius:50%;
+ object-fit:cover;
+ background:#35415c
 }
-#userInfo{font-size:13px;min-width:0;overflow-wrap:anywhere}
+
+#userInfo{
+ font-size:13px;
+ min-width:0;
+ overflow-wrap:anywhere;
+ flex:1
+}
+
 #messages{
- display:flex;flex-direction:column;gap:12px;
- margin:18px 0;min-height:120px
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ margin:18px 0;
+ min-height:120px
 }
+
 .message{
- max-width:90%;padding:13px 15px;border-radius:14px;
- white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5
+ max-width:90%;
+ padding:13px 15px;
+ border-radius:14px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.5
 }
-.user{align-self:flex-end;background:#394a9b}
-.ai{align-self:flex-start;background:#1b2944}
-.error{align-self:flex-start;background:#632d3b;color:#ffdce2}
+
+.user{
+ align-self:flex-end;
+ background:#394a9b
+}
+
+.ai{
+ align-self:flex-start;
+ background:#1b2944
+}
+
+.error{
+ align-self:flex-start;
+ background:#632d3b;
+ color:#ffdce2
+}
+
 #composer{
- display:flex;gap:8px;align-items:flex-end;
- background:#121a2d;border:1px solid #293550;
- padding:10px;border-radius:14px
+ display:flex;
+ gap:8px;
+ align-items:flex-end;
+ background:#121a2d;
+ border:1px solid #293550;
+ padding:10px;
+ border-radius:14px
 }
+
 #messageInput{
- flex:1;resize:vertical;min-height:48px;max-height:150px;
+ flex:1;
+ resize:vertical;
+ min-height:48px;
+ max-height:150px;
  margin:0
 }
-#fileList{font-size:12px;color:#aab7d0}
-#typing{display:none;color:#9daac5;font-size:13px}
-footer{text-align:center;color:#71809f;font-size:11px;padding:15px}
 
-/* PRO MEGJELENÉS */
+#fileList{
+ font-size:12px;
+ color:#aab7d0;
+ margin-bottom:8px;
+ overflow-wrap:anywhere
+}
+
+#typing{
+ display:none;
+ color:#9daac5;
+ font-size:13px
+}
+
+footer{
+ text-align:center;
+ color:#71809f;
+ font-size:11px;
+ padding:15px
+}
+
+/* ELUNEX PRO */
+
 .pro-card{
  background:linear-gradient(135deg,#252b55,#171d38);
  border:1px solid #8275ff;
@@ -98,12 +221,14 @@ footer{text-align:center;color:#71809f;font-size:11px;padding:15px}
  padding:18px;
  margin-bottom:15px
 }
+
 .pro-price{
  font-size:28px;
  font-weight:bold;
  color:#c5baff;
  margin:12px 0
 }
+
 .pro-badge{
  display:inline-block;
  background:#8275ff;
@@ -113,15 +238,18 @@ footer{text-align:center;color:#71809f;font-size:11px;padding:15px}
  font-size:12px;
  font-weight:bold
 }
+
 .pro-active{
  color:#75e0a1;
  font-weight:bold
 }
+
 .pro-note{
  color:#9daac5;
  font-size:12px;
  line-height:1.5
 }
+
 #proStatus{margin-top:14px}
 
 @media(max-width:500px){
@@ -134,104 +262,197 @@ footer{text-align:center;color:#71809f;font-size:11px;padding:15px}
 </head>
 
 <body>
+
 <header>
- <div class="logo">D</div>
+ <div class="logo">E</div>
+
  <div>
-  <h1>DevMate AI</h1>
-  <div class="sub">A te intelligens digitális segítőd</div>
+  <h1>ELUNEX AI</h1>
+  <div class="sub">A saját intelligens AI-asszisztensed</div>
  </div>
+
  <div id="status">● Betöltés...</div>
 </header>
 
 <main>
+
+ <!-- BEJELENTKEZÉS -->
+
  <section class="panel" id="authPanel">
-  <h2>Bejelentkezés</h2>
+  <h2>Üdvözöl az ELUNEX AI!</h2>
   <p>Jelentkezz be Google-fiókkal vagy e-mail-címmel.</p>
-  <button id="googleLogin" type="button">Bejelentkezés Google-lel</button>
+
+  <button id="googleLogin" type="button">
+   Bejelentkezés Google-lel
+  </button>
+
   <hr style="border-color:#293550;margin:18px 0">
-  <input id="email" type="email" placeholder="E-mail-cím" autocomplete="email">
-  <input id="password" type="password" placeholder="Jelszó" autocomplete="current-password">
-  <button id="emailLogin" type="button">Bejelentkezés</button>
-  <button id="emailSignup" class="secondary" type="button">Regisztráció</button>
+
+  <input
+   id="email"
+   type="email"
+   placeholder="E-mail-cím"
+   autocomplete="email"
+  >
+
+  <input
+   id="password"
+   type="password"
+   placeholder="Jelszó"
+   autocomplete="current-password"
+  >
+
+  <button id="emailLogin" type="button">
+   Bejelentkezés
+  </button>
+
+  <button id="emailSignup" class="secondary" type="button">
+   Regisztráció
+  </button>
+
   <div id="authMessage"></div>
  </section>
+
+ <!-- FELHASZNÁLÓI PROFIL -->
 
  <section id="userBar" class="hidden">
   <img id="profileImage" alt="Profilkép">
   <div id="userInfo"></div>
-  <button id="logout" class="danger" type="button">Kilépés</button>
+  <button id="logout" class="danger" type="button">
+   Kilépés
+  </button>
  </section>
 
- <!-- PRO ELŐFIZETÉS -->
+ <!-- ELUNEX PRO -->
+
  <section class="pro-card">
-  <span class="pro-badge">DEV MATE PRO</span>
+
+  <span class="pro-badge">ELUNEX PRO</span>
+
   <h2>Válts PRO-ra!</h2>
+
   <div class="pro-price">5 000 Ft / hó</div>
-  <p>Prémium élmény a DevMate AI-ban.</p>
+
+  <p>Prémium élmény az ELUNEX AI-ban.</p>
+
   <ul>
    <li>PRO profiljelvény</li>
    <li>Prémium felület</li>
    <li>Fejlettebb funkciók bemutatója</li>
    <li>Hosszabb beszélgetések tervezett támogatása</li>
   </ul>
+
   <p id="proStatus">Jelenleg: FREE csomag</p>
-  <button id="proActivate" type="button">PRO teszt aktiválása</button>
-  <button id="proDeactivate" class="secondary" type="button">PRO teszt kikapcsolása</button>
+
+  <button id="proActivate" type="button">
+   PRO teszt aktiválása
+  </button>
+
+  <button id="proDeactivate" class="secondary" type="button">
+   PRO teszt kikapcsolása
+  </button>
+
   <p class="pro-note">
    Tesztüzemmód: ez nem valódi előfizetés.
    Nem történik fizetés vagy pénzlevonás.
   </p>
+
  </section>
+
+ <!-- AI CHAT -->
 
  <section class="panel">
-  <h2>AI beszélgetés</h2>
+
+  <h2>ELUNEX AI beszélgetés</h2>
+
   <div id="messages">
-   <div class="message ai">Szia! Miben segíthetek?</div>
+   <div class="message ai">
+    Szia! Az ELUNEX AI vagyok. Miben segíthetek?
+   </div>
   </div>
-  <div id="typing">Az AI válaszol...</div>
+
+  <div id="typing">Az ELUNEX AI válaszol...</div>
+
   <div id="fileList"></div>
+
   <div id="composer">
-   <textarea id="messageInput" placeholder="Írd ide az üzeneted..." rows="2"></textarea>
-   <button id="attach" class="secondary" type="button">📎</button>
-   <button id="send" type="button">Küldés</button>
+
+   <textarea
+    id="messageInput"
+    placeholder="Írd ide az üzeneted..."
+    rows="2"
+   ></textarea>
+
+   <button id="attach" class="secondary" type="button">
+    📎
+   </button>
+
+   <button id="send" type="button">
+    Küldés
+   </button>
+
   </div>
-  <input id="fileInput" type="file" multiple class="hidden">
+
+  <input
+   id="fileInput"
+   type="file"
+   multiple
+   class="hidden"
+  >
+
  </section>
+
 </main>
 
-<footer>DevMate AI</footer>
+<footer>
+ ELUNEX AI · Jaró Krisztofer alkotása
+</footer>
 
 <script>
 "use strict";
 
 /* BEÁLLÍTÁSOK */
-const SUPABASE_URL = "https://pesfmyehbcwfiayqdlva.supabase.co";
-const SUPABASE_KEY = "sb_publishable_wCQsKsctSW2LVMsZ-z1rcw_88WumTnT";
-const CHAT_API = "https://noisy-dawn-a2b0.jarokrisztofer.workers.dev/api/chat";
+
+const SUPABASE_URL =
+ "https://pesfmyehbcwfiayqdlva.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_wCQsKsctSW2LVMsZ-z1rcw_88WumT";
+
+const CHAT_API =
+ "https://noisy-dawn-a2b0.jarokrisztofer.workers.dev/api/chat";
 
 /* ELEMEK */
+
 const $ = id => document.getElementById(id);
+
 const authPanel = $("authPanel");
 const authMessage = $("authMessage");
+
 const googleLogin = $("googleLogin");
 const emailLogin = $("emailLogin");
 const emailSignup = $("emailSignup");
+
 const email = $("email");
 const password = $("password");
+
 const userBar = $("userBar");
 const profileImage = $("profileImage");
 const userInfo = $("userInfo");
 const logout = $("logout");
+
 const messages = $("messages");
 const messageInput = $("messageInput");
 const send = $("send");
 const attach = $("attach");
 const fileInput = $("fileInput");
 const fileList = $("fileList");
+
 const typing = $("typing");
 const status = $("status");
 
 /* ÁLLAPOT */
+
 let supabaseClient = null;
 let currentUser = null;
 let busy = false;
@@ -240,28 +461,40 @@ let history = [];
 let proTest = false;
 
 /* ÜZENET */
+
 function showAuthMessage(message){
  authMessage.textContent = message;
 }
 
 function addMessage(text,type){
  const div = document.createElement("div");
+
  div.className = "message " + type;
  div.textContent = text;
+
  messages.appendChild(div);
- div.scrollIntoView({behavior:"smooth",block:"end"});
+
+ div.scrollIntoView({
+  behavior:"smooth",
+  block:"end"
+ });
 }
 
 /* PRO ÁLLAPOT */
+
 function updatePro(){
+
  const activate = $("proActivate");
  const deactivate = $("proDeactivate");
  const proStatus = $("proStatus");
 
  if(!currentUser){
-  proStatus.textContent = "Jelentkezz be a PRO teszteléséhez.";
+  proStatus.textContent =
+   "Jelentkezz be a PRO teszteléséhez.";
+
   activate.disabled = true;
   deactivate.disabled = true;
+
   return;
  }
 
@@ -269,47 +502,75 @@ function updatePro(){
  deactivate.disabled = !proTest;
 
  if(proTest){
-  proStatus.innerHTML = '<span class="pro-active">✓ PRO TESZT AKTÍV</span>';
+
+  proStatus.innerHTML =
+   '<span class="pro-active">✓ PRO TESZT AKTÍV</span>';
+
  }else{
+
   proStatus.textContent = "Jelenleg: FREE csomag";
+
  }
 }
 
 /* PROFIL */
+
 function updateProfile(user){
+
  currentUser = user;
 
  if(!user){
+
   userBar.classList.add("hidden");
   authPanel.classList.remove("hidden");
+
   proTest = false;
   updatePro();
+
   return;
  }
 
  const metadata = user.user_metadata || {};
- const name = metadata.full_name || metadata.name ||
-              metadata.user_name || user.email || "Felhasználó";
- const avatar = metadata.avatar_url || metadata.picture ||
-                metadata.photo_url || "";
 
- userInfo.textContent = name + " · " + (user.email || "");
+ const name =
+  metadata.full_name ||
+  metadata.name ||
+  metadata.user_name ||
+  user.email ||
+  "Felhasználó";
+
+ const avatar =
+  metadata.avatar_url ||
+  metadata.picture ||
+  metadata.photo_url ||
+  "";
+
+ userInfo.textContent =
+  name + " · " + (user.email || "");
 
  if(proTest){
   userInfo.textContent += " · PRO TESZT";
  }
 
- profileImage.src = avatar || "https://www.gravatar.com/avatar/?d=mp";
+ profileImage.src =
+  avatar || "https://www.gravatar.com/avatar/?d=mp";
+
  userBar.classList.remove("hidden");
  authPanel.classList.add("hidden");
+
  updatePro();
 }
 
 /* AUTH INDÍTÁSA */
+
 async function initializeAuth(){
+
  try{
+
   if(!window.supabase){
-   throw new Error("A Supabase könyvtár nem töltődött be. Ellenőrizd az internetkapcsolatot.");
+   throw new Error(
+    "A Supabase könyvtár nem töltődött be. Ellenőrizd az internetkapcsolatot."
+   );
   }
 
   supabaseClient = window.supabase.createClient(
@@ -329,34 +590,58 @@ async function initializeAuth(){
   const code = url.searchParams.get("code");
 
   if(code){
-   const {data,error} = await supabaseClient.auth.exchangeCodeForSession(code);
+
+   const {data,error} =
+    await supabaseClient.auth.exchangeCodeForSession(code);
+
    if(error) throw error;
-   if(data.user) updateProfile(data.user);
-   window.history.replaceState({},document.title,url.pathname);
+
+   if(data.user){
+    updateProfile(data.user);
+   }
+
+   window.history.replaceState(
+    {},
+    document.title,
+    url.pathname
+   );
   }
 
-  const {data,error} = await supabaseClient.auth.getSession();
+  const {data,error} =
+   await supabaseClient.auth.getSession();
+
   if(error) throw error;
 
   updateProfile(data.session?.user || null);
 
-  supabaseClient.auth.onAuthStateChange((_event,session)=>{
-   updateProfile(session?.user || null);
-  });
+  supabaseClient.auth.onAuthStateChange(
+   (_event,session)=>{
+    updateProfile(session?.user || null);
+   }
+  );
 
   status.textContent = "● Online";
 
  }catch(error){
+
   console.error("Auth hiba:",error);
+
   status.textContent = "● Hiba";
-  showAuthMessage(error.message || "Ismeretlen bejelentkezési hiba.");
+
+  showAuthMessage(
+   error.message || "Ismeretlen bejelentkezési hiba."
+  );
  }
 }
 
 /* GOOGLE BELÉPÉS */
+
 googleLogin.addEventListener("click",async()=>{
+
  if(!supabaseClient){
-  showAuthMessage("A bejelentkezés még nem inicializálódott.");
+  showAuthMessage(
+   "A bejelentkezés még nem inicializálódott."
+  );
   return;
  }
 
@@ -364,88 +649,126 @@ googleLogin.addEventListener("click",async()=>{
  showAuthMessage("");
 
  try{
-  const {error} = await supabaseClient.auth.signInWithOAuth({
-   provider:"google",
-   options:{
-    redirectTo:window.location.origin + window.location.pathname
-   }
-  });
+
+  const {error} =
+   await supabaseClient.auth.signInWithOAuth({
+    provider:"google",
+    options:{
+     redirectTo:
+      window.location.origin +
+      window.location.pathname
+    }
+   });
 
   if(error) throw error;
 
  }catch(error){
+
   showAuthMessage(error.message);
   googleLogin.disabled = false;
+
  }
 });
 
 /* E-MAIL BELÉPÉS */
+
 emailLogin.addEventListener("click",async()=>{
+
  if(!supabaseClient){
-  showAuthMessage("A bejelentkezés még nem inicializálódott.");
+  showAuthMessage(
+   "A bejelentkezés még nem inicializálódott."
+  );
   return;
  }
 
  showAuthMessage("");
 
  try{
-  const {data,error} = await supabaseClient.auth.signInWithPassword({
-   email:email.value.trim(),
-   password:password.value
-  });
+
+  const {data,error} =
+   await supabaseClient.auth.signInWithPassword({
+    email:email.value.trim(),
+    password:password.value
+   });
 
   if(error) throw error;
+
   updateProfile(data.user);
 
  }catch(error){
+
   showAuthMessage(error.message);
+
  }
 });
 
 /* REGISZTRÁCIÓ */
+
 emailSignup.addEventListener("click",async()=>{
+
  if(!supabaseClient){
-  showAuthMessage("A bejelentkezés még nem inicializálódott.");
+  showAuthMessage(
+   "A bejelentkezés még nem inicializálódott."
+  );
   return;
  }
 
  showAuthMessage("");
 
  try{
-  const {data,error} = await supabaseClient.auth.signUp({
-   email:email.value.trim(),
-   password:password.value
-  });
+
+  const {data,error} =
+   await supabaseClient.auth.signUp({
+    email:email.value.trim(),
+    password:password.value
+   });
 
   if(error) throw error;
 
   if(data.user && !data.session){
-   showAuthMessage("Sikeres regisztráció! Ellenőrizd az e-mailjeidet a megerősítéshez.");
+
+   showAuthMessage(
+    "Sikeres regisztráció! Ellenőrizd az e-mailjeidet a megerősítéshez."
+   );
+
   }else if(data.user){
+
    updateProfile(data.user);
+
   }
 
  }catch(error){
+
   showAuthMessage(error.message);
+
  }
 });
 
 /* KILÉPÉS */
+
 logout.addEventListener("click",async()=>{
+
  if(!supabaseClient) return;
 
- const {error} = await supabaseClient.auth.signOut();
+ const {error} =
+  await supabaseClient.auth.signOut();
+
  if(error){
+
   showAuthMessage(error.message);
   return;
+
  }
 
  updateProfile(null);
  history = [];
+
 });
 
 /* PRO TESZT GOMBOK */
+
 $("proActivate").addEventListener("click",()=>{
+
  if(!currentUser){
   showAuthMessage("Először jelentkezz be!");
   return;
@@ -453,180 +776,312 @@ $("proActivate").addEventListener("click",()=>{
 
  proTest = true;
  updateProfile(currentUser);
+
 });
 
 $("proDeactivate").addEventListener("click",()=>{
+
  proTest = false;
  updateProfile(currentUser);
+
 });
 
 /* FÁJLOK */
+
 function renderFiles(){
+
  fileList.textContent = selectedFiles.length
-  ? "Csatolt fájlok: " + selectedFiles.map(f=>f.name).join(", ")
+  ? "Csatolt fájlok: " +
+    selectedFiles.map(f=>f.name).join(", ")
   : "";
+
 }
 
 attach.addEventListener("click",()=>{
+
  fileInput.click();
+
 });
 
 fileInput.addEventListener("change",()=>{
+
  for(const file of fileInput.files){
+
   selectedFiles.push({
+
    file,
+
    name:file.name,
+
    type:file.type,
+
    preview:file.type.startsWith("image/")
     ? URL.createObjectURL(file)
     : null
+
   });
+
  }
+
  renderFiles();
+
  fileInput.value = "";
+
 });
 
 function readFile(file){
+
  return new Promise((resolve,reject)=>{
+
   const reader = new FileReader();
-  reader.onload = ()=>resolve(reader.result);
-  reader.onerror = ()=>reject(new Error("A fájl nem olvasható."));
+
+  reader.onload = ()=>{
+   resolve(reader.result);
+  };
+
+  reader.onerror = ()=>{
+   reject(new Error("A fájl nem olvasható."));
+  };
+
   reader.readAsDataURL(file);
+
  });
+
 }
 
 /* AI API */
+
 async function askAI(message,attachments){
+
  const response = await fetch(CHAT_API,{
+
   method:"POST",
-  headers:{"Content-Type":"application/json"},
+
+  headers:{
+   "Content-Type":"application/json"
+  },
+
   body:JSON.stringify({
+
    message,
+
    history,
+
    attachments
+
   })
+
  });
 
  if(!response.ok){
+
   const text = await response.text();
-  throw new Error("API hiba ("+response.status+"): "+text);
+
+  throw new Error(
+   "API hiba (" +
+   response.status +
+   "): " +
+   text
+  );
+
  }
 
  const data = await response.json();
 
- return data.answer || data.response || data.message ||
+ return data.answer ||
+        data.response ||
+        data.message ||
         "Nem érkezett válasz a szervertől.";
+
 }
 
 /* ÜZENETKÜLDÉS */
+
 async function sendMessage(){
+
  if(busy) return;
 
  const message = messageInput.value.trim();
+
  const filesToSend = [...selectedFiles];
 
  if(!message && filesToSend.length===0) return;
 
  if(!currentUser){
-  addMessage("A chat használatához először jelentkezz be.","error");
+
+  addMessage(
+   "A chat használatához először jelentkezz be.",
+   "error"
+  );
+
   return;
  }
 
- addMessage(message || "Csatolt fájlok küldése","user");
+ addMessage(
+  message || "Csatolt fájlok küldése",
+  "user"
+ );
+
  messageInput.value = "";
+
  busy = true;
+
  send.disabled = true;
  attach.disabled = true;
+
  typing.style.display = "block";
  status.textContent = "● Feldolgozás...";
 
  try{
+
   const attachments = [];
 
   for(const item of filesToSend){
+
    attachments.push({
+
     name:item.name,
+
     type:item.type,
+
     size:item.file.size,
+
     data:await readFile(item.file)
+
    });
+
   }
 
-  const prompt = message || "Kérlek, vizsgáld meg a csatolt fájlokat!";
-  const answer = await askAI(prompt,attachments);
+  const prompt = message ||
+   "Kérlek, vizsgáld meg a csatolt fájlokat!";
+
+  const answer = await askAI(
+   prompt,
+   attachments
+  );
 
   addMessage(answer,"ai");
 
   history.push(
+
    {
     role:"user",
-    content:prompt+(filesToSend.length
-     ? "\nCsatolt fájlok: "+filesToSend.map(f=>f.name).join(", ")
-     : "")
+
+    content:
+     prompt +
+     (filesToSend.length
+      ? "\nCsatolt fájlok: " +
+        filesToSend.map(f=>f.name).join(", ")
+      : "")
    },
+
    {
     role:"assistant",
     content:answer
    }
+
   );
 
-  if(history.length>20) history = history.slice(-20);
+  if(history.length>20){
+   history = history.slice(-20);
+  }
 
   selectedFiles.forEach(item=>{
-   if(item.preview) URL.revokeObjectURL(item.preview);
+
+   if(item.preview){
+    URL.revokeObjectURL(item.preview);
+   }
+
   });
 
   selectedFiles = [];
+
   renderFiles();
+
   status.textContent = "● Online";
 
  }catch(error){
+
   console.error("Chat hiba:",error);
-  addMessage("Hiba: "+error.message,"error");
+
+  addMessage(
+   "Hiba: " + error.message,
+   "error"
+  );
+
   status.textContent = "● Kapcsolati hiba";
 
  }finally{
+
   busy = false;
+
   send.disabled = false;
   attach.disabled = false;
+
   typing.style.display = "none";
+
   messageInput.focus();
+
  }
+
 }
 
 /* KÜLDÉS GOMB */
+
 send.addEventListener("click",sendMessage);
 
 /* ENTER KÜLDÉS */
+
 messageInput.addEventListener("keydown",event=>{
+
  if(event.key==="Enter" && !event.shiftKey){
+
   event.preventDefault();
+
   sendMessage();
+
  }
+
 });
 
 /* RÉGI SERVICE WORKER ELTÁVOLÍTÁSA */
+
 if("serviceWorker" in navigator){
+
  window.addEventListener("load",async()=>{
+
   try{
-   const registrations = await navigator.serviceWorker.getRegistrations();
+
+   const registrations =
+    await navigator.serviceWorker.getRegistrations();
 
    for(const registration of registrations){
+
     await registration.unregister();
+
    }
 
    console.log("Régi service worker eltávolítva.");
 
   }catch(error){
-   console.log("Service worker ellenőrzés:",error);
+
+   console.log(
+    "Service worker ellenőrzés:",
+    error
+   );
+
   }
+
  });
+
 }
 
 /* INDÍTÁS */
+
 updatePro();
 initializeAuth();
 
 </script>
+
 </body>
 </html>
