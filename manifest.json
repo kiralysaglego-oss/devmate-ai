@@ -1,8 +1,8 @@
 
 {
-  "name": "elunex_ai",
-  "short_name": "elunex",
-  "description": "A te intelligens digitális segítőd.",
+  "name": "ELUNEX AI",
+  "short_name": "ELUNEX",
+  "description": "ELUNEX AI – Jaró Krisztofer saját intelligens AI-asszisztense.",
   "lang": "hu",
   "start_url": "./",
   "scope": "./",
